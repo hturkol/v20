@@ -7,7 +7,6 @@
 # in the root of this repository.
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
 
 
 class ResPartner(models.Model):
@@ -40,18 +39,28 @@ class ResPartner(models.Model):
         if self.is_vessel and self.parent_id and not self.vessel_management_id:
             self.vessel_management_id = self.parent_id
 
-    @api.constrains('is_vessel', 'imo_number', 'company_id')
-    def _check_vessel_imo_unique(self):
-        for partner in self.filtered(lambda p: p.is_vessel and p.imo_number):
-            duplicates = self.search_count([
-                ('is_vessel', '=', True),
-                ('imo_number', '=', partner.imo_number),
-                ('company_id', 'in', (partner.company_id.id, False)),
-                ('id', '!=', partner.id),
-            ])
-            if duplicates:
-                raise ValidationError(_(
-                    'A vessel with IMO number %s already exists.', partner.imo_number))
+    @api.onchange('is_vessel', 'imo_number', 'company_id')
+    def _onchange_vessel_imo_unique(self):
+        if not (self.is_vessel and self.imo_number):
+            return
+        domain = [
+            ('is_vessel', '=', True),
+            ('imo_number', '=', self.imo_number),
+            ('company_id', 'in', (self.company_id.id, False)),
+        ]
+        if self._origin:
+            domain.append(('id', '!=', self._origin.id))
+        duplicates = self.search(domain, limit=5)
+        if duplicates:
+            return {'warning': {
+                'title': _('Duplicate IMO Number'),
+                'message': _(
+                    'A vessel with IMO number %(imo)s already exists: %(names)s.\n'
+                    'You can still save this record if needed.',
+                    imo=self.imo_number,
+                    names=', '.join(duplicates.mapped('display_name')),
+                ),
+            }}
 
     @api.depends('vessel_order_ids', 'vessel_project_ids', 'vessel_order_ids.invoice_ids')
     def _compute_vessel_counts(self):

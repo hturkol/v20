@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="product_template_form_view_product_ticket_task" model="ir.ui.view">
+        <field name="name">product.template.form.product.ticket.task</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_tickets" type="object"
+                        class="oe_stat_button" icon="ticket"
+                        groups="helpdesk.group_helpdesk_user">
+                    <field string="Tickets" name="ticket_count" widget="statinfo"/>
+                </button>
+                <button name="action_view_tasks" type="object"
+                        class="oe_stat_button" icon="tasks"
+                        groups="project.group_project_user">
+                    <field string="Tasks" name="task_count" widget="statinfo"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+</odoo>

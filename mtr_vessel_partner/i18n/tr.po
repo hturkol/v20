@@ -151,3 +151,17 @@ msgstr "Eşit Dağıt"
 #: model_terms:ir.ui.view,arch_db:mtr_vessel_partner.mtr_vessel_quotation_wizard_view_form
 msgid "Full Amount to Each"
 msgstr "Tutarı Her Gemiye Uygula"
+
+#. module: mtr_vessel_partner
+#: code:addons/mtr_vessel_partner/models/res_partner.py:0
+msgid "Duplicate IMO Number"
+msgstr "Mükerrer IMO Numarası"
+
+#. module: mtr_vessel_partner
+#: code:addons/mtr_vessel_partner/models/res_partner.py:0
+msgid ""
+"A vessel with IMO number %(imo)s already exists: %(names)s.\n"
+"You can still save this record if needed."
+msgstr ""
+"IMO numarası %(imo)s olan bir gemi zaten kayıtlı: %(names)s.\n"
+"Gerekirse bu kaydı yine de kaydedebilirsiniz."

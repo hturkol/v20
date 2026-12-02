@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-12 00:00+0000\n"
-"PO-Revision-Date: 2026-11-12 00:00+0000\n"
+"POT-Creation-Date: 2026-11-17 08:47+0000\n"
+"PO-Revision-Date: 2026-11-17 08:47+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -18,24 +18,92 @@ msgstr ""
 "X-Source-Language: \n"
 
 #. module: mtr_linked_companies
-#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_partner__is_linked_company
-msgid "Independent Company"
-msgstr "Bağımsız Şirket"
+#: model:ir.module.module,description:base.module_mtr_linked_companies
+msgid ""
+"\n"
+"Allows linking a fully independent customer/vendor (own Tax ID, own\n"
+"receivable account, own payment terms) under a group company while all\n"
+"standard smart buttons on the group still roll up the children's\n"
+"documents.\n"
+"\n"
+"* \"Independent Company\" flag on the contact form makes a child partner\n"
+"  its own commercial entity again (pre-v20 behavior), so its Tax ID and\n"
+"  accounting settings are never synchronized with the parent\n"
+"* Bypasses the core same-Tax-ID guard so partners with existing journal\n"
+"  entries can be linked under a group company\n"
+"* Standard Sales / Invoices / Bills / Opportunities counters and their\n"
+"  actions already aggregate over the parent hierarchy (child_of) - no\n"
+"  overrides needed\n"
+"* \"Group Company\" related field on sale orders and invoices for\n"
+"  pivot/group-by reporting\n"
+"* Linked Companies smart button on the group company\n"
+msgstr ""
+"\n"
+"Tamamen bağımsız bir müşteri/tedarikçinin (kendi vergi numarası, kendi\n"
+"alacak hesabı, kendi ödeme vadeleri) bir grup şirketinin altına\n"
+"bağlanmasını sağlar; grup şirketindeki tüm standart smart butonlar alt\n"
+"şirketlerin belgelerini yine de toplar.\n"
+"\n"
+"* Kontak formundaki \"Bağımsız Şirket\" işareti, alt kaydı yeniden kendi\n"
+"  ticari birimi yapar (v20 öncesi davranış); böylece vergi numarası ve\n"
+"  muhasebe ayarları ana şirketle asla senkronize edilmez\n"
+"* Yevmiye kaydı olan iş ortaklarının bir grup şirketine bağlanabilmesi\n"
+"  için core'daki aynı vergi numarası kontrolünü atlar\n"
+"* Standart Satışlar / Faturalar / Faturalar (Tedarikçi) / Fırsatlar\n"
+"  sayaçları ve eylemleri zaten ana hiyerarşi üzerinden (child_of) toplanır;\n"
+"  override gerekmez\n"
+"* Pivot/grupla raporlaması için satış siparişleri ve faturalarda \"Grup\n"
+"  Şirketi\" alanı\n"
+"* Grup şirketinde Bağlı Şirketler smart butonu\n"
+"        "
 
 #. module: mtr_linked_companies
 #: model:ir.model.fields,field_description:mtr_linked_companies.field_res_partner__linked_company_count
-#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_partner_form_mtr_linked
-#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_res_partner_filter_mtr_linked
-msgid "Linked Companies"
-msgstr "Bağlı Şirketler"
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_users__linked_company_count
+msgid "# Linked Companies"
+msgstr "# Bağlı Şirketler"
 
 #. module: mtr_linked_companies
-#: model:ir.model.fields,field_description:mtr_linked_companies.field_account_move__group_company_id
-#: model:ir.model.fields,field_description:mtr_linked_companies.field_sale_order__group_company_id
-#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_account_invoice_filter_mtr_linked
-#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_sales_order_filter_mtr_linked
-msgid "Group Company"
-msgstr "Grup Şirketi"
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_partner__linked_project_count
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_users__linked_project_count
+msgid "# Linked Projects"
+msgstr "# Bağlı Projeler"
+
+#. module: mtr_linked_companies
+#. odoo-python
+#: code:addons/mtr_linked_companies/models/res_partner.py:0
+msgid ""
+"%(partner)s already has journal entries recorded under %(commercial)s. "
+"Making it an independent company would split its accounting history between "
+"the two. Create a separate partner for the independent company instead."
+msgstr ""
+"%(partner)s için %(commercial)s adına kaydedilmiş yevmiye kayıtları var. "
+"Bağımsız şirket yapılırsa muhasebe geçmişi ikisi arasında bölünür. Bunun "
+"yerine bağımsız şirket için ayrı bir iş ortağı oluşturun."
+
+#. module: mtr_linked_companies
+#: model:ir.model.fields,help:mtr_linked_companies.field_res_partner__is_linked_company
+#: model:ir.model.fields,help:mtr_linked_companies.field_res_users__is_linked_company
+msgid ""
+"A linked company keeps its own commercial entity under a parent company: its"
+" Tax ID, receivable/payable accounts, payment terms and journal entries are "
+"never synchronized with the parent. Standard smart buttons on the parent "
+"still aggregate its documents (child_of hierarchy)."
+msgstr ""
+"Bağlı bir şirket, ana şirketin altında kendi bağımsız carisini korur: vergi "
+"numarası, alacak/borç hesapları, ödeme vadeleri ve yevmiye kayıtları ana "
+"şirketle asla senkronize edilmez. Ana şirketin standart smart butonları ise "
+"yine de bu şirketin belgelerini toplar."
+
+#. module: mtr_linked_companies
+#. odoo-python
+#: code:addons/mtr_linked_companies/models/res_partner.py:0
+msgid ""
+"An independent company must use the \"Other\" address type, so that it keeps"
+" an address of its own."
+msgstr ""
+"Bağımsız bir şirket, kendi adresini koruyabilmesi için \"Diğer\" adres "
+"tipini kullanmalıdır."
 
 #. module: mtr_linked_companies
 #: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_partner_form_mtr_linked
@@ -43,17 +111,64 @@ msgid "Company Group"
 msgstr "Şirket Grubu"
 
 #. module: mtr_linked_companies
-#: model:ir.model.fields,help:mtr_linked_companies.field_res_partner__is_linked_company
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_account_bank_statement_line__group_company_id
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_account_move__group_company_id
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_partner__group_company_id
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_users__group_company_id
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_sale_order__group_company_id
+#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_account_invoice_filter_mtr_linked
+#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_sales_order_filter_mtr_linked
+msgid "Group Company"
+msgstr "Grup Şirketi"
+
+#. module: mtr_linked_companies
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_partner__is_linked_company
+#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_users__is_linked_company
+msgid "Independent Company"
+msgstr "Bağımsız Şirket"
+
+#. module: mtr_linked_companies
+#: model:ir.module.module,summary:base.module_mtr_linked_companies
 msgid ""
-"A linked company keeps its own commercial entity under a parent company: "
-"its Tax ID, receivable/payable accounts, payment terms and journal entries "
-"are never synchronized with the parent. Standard smart buttons on the "
-"parent still aggregate its documents (child_of hierarchy)."
+"Independent companies under a group company, aggregated in smart buttons"
+msgstr "Grup şirketi altındaki bağımsız şirketler, smart butonlarda toplanır"
+
+#. module: mtr_linked_companies
+#. odoo-python
+#: code:addons/mtr_linked_companies/models/res_partner.py:0
+#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_partner_form_mtr_linked
+#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_res_partner_filter_mtr_linked
+msgid "Linked Companies"
+msgstr "Bağlı Şirketler"
+
+#. module: mtr_linked_companies
+#. odoo-python
+#: code:addons/mtr_linked_companies/models/res_partner.py:0
+msgid "Linked under the group company %(parent)s."
+msgstr "%(parent)s grup şirketine bağlandı."
+
+#. module: mtr_linked_companies
+#: model:ir.module.module,shortdesc:base.module_mtr_linked_companies
+msgid "MTR Linked Companies"
+msgstr "MTR Bağlı Şirketler"
+
+#. module: mtr_linked_companies
+#. odoo-python
+#: code:addons/mtr_linked_companies/models/res_partner.py:0
+msgid ""
+"Only accounting administrators can mark a partner as an independent company "
+"or link an independent company under a group company."
 msgstr ""
-"Bağlı bir şirket, ana şirketin altında kendi bağımsız carisini korur: "
-"vergi numarası, alacak/borç hesapları, ödeme vadeleri ve yevmiye kayıtları "
-"ana şirketle asla senkronize edilmez. Ana şirketin standart smart "
-"butonları ise yine de bu şirketin belgelerini toplar."
+"Bir iş ortağını bağımsız şirket olarak işaretlemeyi veya bağımsız bir "
+"şirketi bir grup şirketine bağlamayı yalnızca muhasebe yöneticileri "
+"yapabilir."
+
+#. module: mtr_linked_companies
+#. odoo-python
+#: code:addons/mtr_linked_companies/models/res_partner.py:0
+#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_partner_form_mtr_linked
+msgid "Projects"
+msgstr "Projeler"
 
 #. module: mtr_linked_companies
 #. odoo-python
@@ -72,22 +187,22 @@ msgid "The selected parent company does not exist."
 msgstr "Seçilen ana şirket mevcut değil."
 
 #. module: mtr_linked_companies
-#: model:ir.model.fields,field_description:mtr_linked_companies.field_sale_order__group_company_id
-msgid "Parent (group) company of the customer, for consolidated reporting."
-msgstr "Konsolide raporlama için müşterinin bağlı olduğu ana (grup) şirketi."
+#: model:ir.model.fields,help:mtr_linked_companies.field_sale_order__group_company_id
+msgid "Top-level (group) company of the customer, for consolidated reporting."
+msgstr "Konsolide raporlama için müşterinin en üstteki (grup) şirketi."
 
 #. module: mtr_linked_companies
-#: model:ir.model.fields,field_description:mtr_linked_companies.field_res_partner__linked_project_count
-msgid "# Linked Projects"
-msgstr "# Bağlı Projeler"
+#: model:ir.model.fields,help:mtr_linked_companies.field_account_bank_statement_line__group_company_id
+#: model:ir.model.fields,help:mtr_linked_companies.field_account_move__group_company_id
+msgid "Top-level (group) company of the partner, for consolidated reporting."
+msgstr "Konsolide raporlama için iş ortağının en üstteki (grup) şirketi."
 
 #. module: mtr_linked_companies
-#. odoo-python
-#: code:addons/mtr_linked_companies/models/res_partner.py:0
-msgid "Projects"
-msgstr "Projeler"
-
-#. module: mtr_linked_companies
-#: model_terms:ir.ui.view,arch_db:mtr_linked_companies.view_partner_form_mtr_linked
-msgid "Projects"
-msgstr "Projeler"
+#: model:ir.model.fields,help:mtr_linked_companies.field_res_partner__group_company_id
+#: model:ir.model.fields,help:mtr_linked_companies.field_res_users__group_company_id
+msgid ""
+"Top-level company of the partner hierarchy (the partner itself when it has "
+"no parent), for consolidated reporting."
+msgstr ""
+"Konsolide raporlama için iş ortağı hiyerarşisinin en üstteki şirketi (üst "
+"şirketi yoksa iş ortağının kendisi)."

@@ -7,8 +7,7 @@
 # in the root of this repository.
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
-from odoo.tools import SQL
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class ResPartner(models.Model):
@@ -25,6 +24,16 @@ class ResPartner(models.Model):
         '# Linked Companies', compute='_compute_linked_company_count', compute_sudo=True)
     linked_project_count = fields.Integer(
         '# Linked Projects', compute='_compute_linked_project_count', compute_sudo=True)
+    group_company_id = fields.Many2one(
+        'res.partner', 'Group Company', compute='_compute_group_company_id',
+        store=True, recursive=True, index=True,
+        help='Top-level company of the partner hierarchy (the partner itself when '
+             'it has no parent), for consolidated reporting.')
+
+    @api.depends('parent_id.group_company_id')
+    def _compute_group_company_id(self):
+        for partner in self:
+            partner.group_company_id = partner.parent_id.group_company_id or partner
 
     @api.depends('child_ids.is_linked_company')
     def _compute_linked_company_count(self):
@@ -42,9 +51,11 @@ class ResPartner(models.Model):
     # --- Commercial entity ---
     # In v20, every partner with a parent_id takes the parent's commercial
     # entity. For linked companies we restore the pre-v20 rule: a flagged
-    # child is its own commercial entity (is_company becomes True once it
-    # has a valid Tax ID), which disables all commercial-field syncing in
-    # both directions and keeps its journal entries on itself.
+    # child is its own commercial entity and always counts as a company. The
+    # core then skips it in the downward commercial sync (it only syncs
+    # non-company children), does not prefix its display name with the
+    # parent, and keeps its journal entries on itself. Its own contacts still
+    # sync commercial fields up to it as usual.
 
     @api.depends('parent_id.commercial_partner_id', 'parent_id', 'is_linked_company')
     def _compute_commercial_partner(self):
@@ -54,21 +65,21 @@ class ResPartner(models.Model):
             else:
                 partner.commercial_partner_id = partner.parent_id.commercial_partner_id
 
-    def _write_commercial_sync(self, sync_vals):
-        # The core downward sync only skips `is_company` children; a linked
-        # company without a Tax ID stays is_company=False and would receive
-        # the parent's commercial values. Protect it explicitly.
-        dependent = self - self.filtered('is_linked_company')
-        if dependent:
-            super(ResPartner, dependent)._write_commercial_sync(sync_vals)
+    @api.depends('has_vat', 'commercial_partner_id', 'is_linked_company')
+    def _compute_is_company(self):
+        super()._compute_is_company()
+        for partner in self:
+            if partner.is_linked_company and partner.commercial_partner_id == partner:
+                partner.is_company = True
 
-    def _get_complete_name(self):
-        if self.is_linked_company:
-            # without a Tax ID is_company stays False, and the core would
-            # prefix the name with commercial_company_name -- which is the
-            # record itself, doubling the name ("test1, test1")
-            return (self.name or '').strip()
-        return super()._get_complete_name()
+    @api.constrains('is_linked_company', 'type')
+    def _check_linked_company_type(self):
+        # an 'other' address is exempt from address sync in both directions;
+        # a 'contact' would take (and push back) the parent's address
+        if self.filtered(lambda partner: partner.is_linked_company and partner.type != 'other'):
+            raise ValidationError(_(
+                'An independent company must use the "Other" address type, '
+                'so that it keeps an address of its own.'))
 
     @api.onchange('parent_id')
     def onchange_parent_id(self):
@@ -81,7 +92,7 @@ class ResPartner(models.Model):
     def _onchange_is_linked_company(self):
         # 'contact' children inherit the parent's address and cannot edit their
         # own; 'other' is exempt from address sync, so a linked company gets an
-        # editable address block (and keeps it on save, see _set_group_parent).
+        # editable address block
         self.type = 'other' if self.is_linked_company else 'contact'
 
     @api.onchange('type')
@@ -92,10 +103,31 @@ class ResPartner(models.Model):
             self.is_linked_company = False
 
     # --- Writing ---
+    def _check_linked_company_manager(self):
+        """Independent companies bypass the accounting same-Tax-ID guard, so
+        only accounting managers may flag them or move them between groups."""
+        if not self.env.su and not self.env.user.has_group('account.group_account_manager'):
+            raise AccessError(_(
+                'Only accounting administrators can mark a partner as an independent '
+                'company or link an independent company under a group company.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any(vals.get('is_linked_company') for vals in vals_list):
+            self._check_linked_company_manager()
+        for vals in vals_list:
+            if vals.get('is_linked_company') and vals.get('type', 'contact') == 'contact':
+                vals['type'] = 'other'
+        return super().create(vals_list)
+
     def write(self, vals):
+        if 'is_linked_company' in vals and any(
+                partner.is_linked_company != bool(vals['is_linked_company']) for partner in self):
+            self._check_linked_company_manager()
         if 'is_linked_company' in vals and not vals['is_linked_company']:
             still_linked = self.filtered(
-                lambda partner: vals.get('parent_id', partner.parent_id.id))
+                lambda partner: partner.is_linked_company
+                and vals.get('parent_id', partner.parent_id.id))
             if still_linked:
                 parents = self.env['res.partner'].browse(
                     {vals.get('parent_id') or p.parent_id.id for p in still_linked})
@@ -103,6 +135,15 @@ class ResPartner(models.Model):
                     'The "Independent Company" flag cannot be removed while the partner '
                     'is still linked to %(parents)s. Remove the parent company first.',
                     parents=', '.join(parents.mapped('name'))))
+        if vals.get('is_linked_company'):
+            self.filtered(lambda partner: not partner.is_linked_company)._check_no_shared_history()
+        if vals.get('is_linked_company') and vals.get('type', 'contact') == 'contact':
+            if 'type' in vals:
+                vals = dict(vals, type='other')
+            elif contacts := self.filtered(lambda partner: partner.type == 'contact'):
+                # switch to an address of their own before the flag lands, so
+                # the parent's address is neither pulled in nor pushed back
+                super(ResPartner, contacts).write({'type': 'other'})
         if not vals.get('parent_id'):
             return super().write(vals)
 
@@ -121,77 +162,55 @@ class ResPartner(models.Model):
             linked._set_group_parent(vals['parent_id'])
         return res
 
+    def _check_no_shared_history(self):
+        """A child contact's journal entries are booked on its parent's
+        commercial entity, and account.move does not recompute that when the
+        contact becomes its own entity. Flagging it would split its history:
+        old entries stay on the parent, new ones go to the contact."""
+        Move = self.env['account.move'].sudo()
+        for partner in self:
+            commercial = partner.commercial_partner_id
+            if commercial == partner:
+                continue
+            if Move.search_count([
+                ('partner_id', 'child_of', partner.id),
+                ('commercial_partner_id', '=', commercial.id),
+                ('state', '!=', 'cancel'),
+            ], limit=1):
+                raise UserError(_(
+                    '%(partner)s already has journal entries recorded under %(commercial)s. '
+                    'Making it an independent company would split its accounting history '
+                    'between the two. Create a separate partner for the independent '
+                    'company instead.',
+                    partner=partner.display_name, commercial=commercial.display_name))
+
     def _set_group_parent(self, parent_id):
         """Set ``parent_id`` on linked companies, bypassing the account
         same-VAT guard via the low-level ``_write``. The record is its own
-        commercial entity, so nothing else in ``_fields_sync`` applies."""
+        commercial entity with an 'other' address, so nothing in
+        ``_fields_sync`` applies. ``_write`` skips the checks done by
+        ``write``, so access rights and constraints are enforced here."""
+        self.check_access('write')
+        self.check_field_access(self._fields['parent_id'], 'write')
         parent = self.env['res.partner'].browse(parent_id).exists()
         if not parent:
             raise ValidationError(_('The selected parent company does not exist.'))
-        for partner in self:
-            if partner.parent_id == parent:
-                continue
-            write_vals = {'parent_id': parent_id}
-            if partner.type == 'contact':
-                # 'other' exempts the record from both directions of address sync
-                write_vals['type'] = 'other'
+        moved = self.filtered(lambda partner: partner.parent_id != parent)
+        if moved:
+            moved._check_linked_company_manager()
+        for partner in moved:
             # _write() skips modified(); mirror write() so dependents on the
             # parent chain (stored related group_company_id, commercial
             # partner, parent_path...) get invalidated and recomputed
-            rel_fnames = [f for f in write_vals if partner._fields[f].relational]
-            if rel_fnames:
-                partner.modified(rel_fnames, before=True)
-            partner._write(write_vals)
-            partner.invalidate_recordset(list(write_vals))
-            partner.modified(list(write_vals))
-            partner._check_parent_id()
-        self._check_company(['parent_id'])
-
-    # --- Invoice totals ---
-    def _invoice_total(self):
-        # Linked companies keep their own commercial entity, so core totals
-        # that attribute invoices to the commercial partner miss them on the
-        # group company. Aggregate posted customer invoices over the whole
-        # parent hierarchy instead, walking parent_id up to each ancestor.
-        self.total_invoiced = 0.0
-        if not self.ids:
-            return
-        all_partners = self.with_context(active_test=False).search_fetch(
-            [('id', 'child_of', self.ids)], ['parent_id'])
-        query_res = self.env.execute_query(SQL(
-            """SELECT move.partner_id, SUM(move.amount_total_signed * COALESCE(currency_rate.rate, 1))
-                 FROM account_move move
-                 LEFT JOIN res_partner partner
-                   ON partner.id = move.partner_id
-                 LEFT JOIN res_company company
-                   ON company.id = COALESCE(partner.company_id, %(default_company_id)s)
-                 /* To use the exchange rate effective at the creation of the invoice. */
-                 LEFT JOIN LATERAL (
-                     SELECT rate
-                       FROM res_currency_rate
-                      WHERE company_id = move.company_id
-                        AND currency_id = company.currency_id
-                        AND name < move.date
-                      ORDER BY name DESC
-                      LIMIT 1
-                 ) currency_rate
-                   ON TRUE
-                WHERE move.state NOT IN ('draft', 'cancel')
-                  AND move.company_id IN %(company_ids)s
-                  AND move.partner_id IN %(partner_ids)s
-                  AND move.move_type IN ('out_invoice', 'out_refund')
-                GROUP BY move.partner_id""",
-            partner_ids=tuple(all_partners.ids),
-            company_ids=tuple(self.env.companies.ids),
-            default_company_id=self.env.company.id,
-        ))
-        all_partners_by_id = {partner.id: partner for partner in all_partners}
-        for partner_id, total in query_res:
-            partner = all_partners_by_id[partner_id]
-            while partner:
-                if partner in self:
-                    partner.total_invoiced += total
-                partner = partner.parent_id
+            partner.modified(['parent_id'], before=True)
+            partner._write({'parent_id': parent.id})
+            partner.invalidate_recordset(['parent_id'])
+            partner.modified(['parent_id'])
+            partner._message_log(body=_(
+                'Linked under the group company %(parent)s.', parent=parent.display_name))
+        if moved:
+            moved._validate_fields(['parent_id'])
+            moved._check_company(['parent_id'])
 
     # --- Actions ---
     def action_view_linked_projects(self):

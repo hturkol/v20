@@ -95,11 +95,19 @@ class TestMtrVesselPartner(TransactionCase):
 
     # --- Partner vessel model ---
     def test_imo_number_unique(self):
-        with self.assertRaises(ValidationError):
-            self.env['res.partner'].create({
-                'name': 'MV Alpha II', 'is_vessel': True,
-                'imo_number': '9000001',
-            })
+        # duplicates are only warned about in the form, saving is still allowed
+        new_vessel = self.env['res.partner'].create({
+            'name': 'MV Alpha II', 'is_vessel': True,
+            'imo_number': '9000001',
+        })
+        self.assertTrue(new_vessel.exists())
+
+        form_vessel = self.env['res.partner'].new({
+            'name': 'MV Alpha III', 'is_vessel': True,
+            'imo_number': '9000001',
+        })
+        result = form_vessel._onchange_vessel_imo_unique()
+        self.assertIn('warning', result)
 
     def test_master_quotation_not_confirmable(self):
         with self.assertRaises(ValidationError):

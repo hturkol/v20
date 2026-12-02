@@ -13,6 +13,6 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
 
     group_company_id = fields.Many2one(
-        'res.partner', 'Group Company', related='partner_id.parent_id',
+        'res.partner', 'Group Company', related='partner_id.group_company_id',
         store=True, index=True, readonly=True,
-        help='Parent (group) company of the partner, for consolidated reporting.')
+        help='Top-level (group) company of the partner, for consolidated reporting.')

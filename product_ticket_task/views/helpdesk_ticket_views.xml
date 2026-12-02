@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="helpdesk_ticket_view_form_product" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.product</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="product_tmpl_id" placeholder="Product"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="helpdesk_tickets_view_search_product" model="ir.ui.view">
+        <field name="name">helpdesk.tickets.view.search.product</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_tickets_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="product_tmpl_id"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Product" name="group_by_product_tmpl"
+                        context="{'group_by': 'product_tmpl_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="helpdesk_tickets_view_tree_product" model="ir.ui.view">
+        <field name="name">helpdesk.tickets.view.list.product</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_tickets_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="product_tmpl_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
