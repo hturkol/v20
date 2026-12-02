@@ -30,7 +30,7 @@ entity, while keeping full traceability back to the master quotation.
     'author': 'Projet İş Çözümleri Ltd. Şti.',
     'website': 'https://projet.solutions',
 
-    'depends': ['sale_management', 'project'],
+    'depends': ['account', 'sale_management', 'project'],
 
     'data': [
         'security/ir.access.csv',
