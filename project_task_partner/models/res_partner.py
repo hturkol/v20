@@ -13,10 +13,27 @@ class ResPartner(models.Model):
 
     def _compute_task_count(self):
         super()._compute_task_count()
-        # also count tasks where this partner (or one of its children)
-        # is listed as an additional partner on a multi-partner task
         all_partners = self.with_context(active_test=False).search_fetch(
             [('id', 'child_of', self.ids)], ['parent_id'])
+        self_ids = set(self._ids)
+
+        # in multi mode partner_id is ignored: the Partners tab lines are
+        # the partners, so drop the partner_id-based count for those tasks
+        multi_data = self.env['project.task']._read_group(
+            domain=[
+                ('partner_id', 'in', all_partners.ids),
+                ('is_multi_partner', '=', True),
+            ],
+            groupby=['partner_id'], aggregates=['__count'],
+        )
+        for partner, count in multi_data:
+            while partner:
+                if partner.id in self_ids:
+                    partner.task_count -= count
+                partner = partner.parent_id
+
+        # add tasks where this partner (or one of its children) is listed
+        # as an additional partner on a multi-partner task
         line_data = self.env['project.task.partner']._read_group(
             domain=[
                 ('partner_id', 'in', all_partners.ids),
@@ -24,7 +41,6 @@ class ResPartner(models.Model):
             ],
             groupby=['partner_id'], aggregates=['__count'],
         )
-        self_ids = set(self._ids)
         for partner, count in line_data:
             while partner:
                 if partner.id in self_ids:
@@ -38,7 +54,9 @@ class ResPartner(models.Model):
         partner_ids = (self | all_child).ids
         return [
             '|',
-                ('partner_id', 'in', partner_ids),
+                '&',
+                    ('is_multi_partner', '=', False),
+                    ('partner_id', 'in', partner_ids),
                 '&',
                     ('is_multi_partner', '=', True),
                     ('partner_line_ids.partner_id', 'in', partner_ids),

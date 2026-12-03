@@ -37,16 +37,22 @@ class ProjectTask(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             parent_id = vals.get('parent_id')
-            if not parent_id:
-                continue
-            parent = self.env['project.task'].browse(parent_id)
-            if not parent.exists() or not parent.is_multi_partner:
-                continue
-            vals.setdefault('is_multi_partner', True)
-            if 'partner_line_ids' not in vals and parent.partner_line_ids:
+            if parent_id:
+                parent = self.env['project.task'].browse(parent_id)
+                if parent.exists() and parent.is_multi_partner:
+                    vals.setdefault('is_multi_partner', True)
+                    if 'partner_line_ids' not in vals and parent.partner_line_ids:
+                        vals['partner_line_ids'] = [
+                            (0, 0, {'partner_id': line.partner_id.id})
+                            for line in parent.partner_line_ids
+                        ]
+            # partner_id is ignored in multi mode, so carry it over as a
+            # Partners tab line unless lines were explicitly provided
+            # (e.g. inherited from a multi parent, where partner_id stays ignored)
+            if (vals.get('is_multi_partner') and vals.get('partner_id')
+                    and 'partner_line_ids' not in vals):
                 vals['partner_line_ids'] = [
-                    (0, 0, {'partner_id': line.partner_id.id})
-                    for line in parent.partner_line_ids
+                    (0, 0, {'partner_id': vals['partner_id']})
                 ]
         return super().create(vals_list)
 
@@ -54,8 +60,23 @@ class ProjectTask(models.Model):
     def _onchange_parent_id_partners(self):
         if (self.parent_id and self.parent_id.is_multi_partner
                 and not self.partner_line_ids):
-            self.is_multi_partner = True
             self.partner_line_ids = [
                 (0, 0, {'partner_id': partner_id})
                 for partner_id in self.parent_id.partner_line_ids.partner_id.ids
             ]
+            self.is_multi_partner = True
+
+    @api.onchange('is_multi_partner')
+    def _onchange_is_multi_partner(self):
+        # partner_id is hidden in multi mode, so carry it over as the first
+        # line of the Partners tab instead of losing the selection
+        if not self.is_multi_partner or not self.partner_id:
+            return
+        partner_ids = [self.partner_id.id] + [
+            line.partner_id.id for line in self.partner_line_ids
+            if line.partner_id.id != self.partner_id.id
+        ]
+        self.partner_line_ids = [
+            (0, 0, {'partner_id': partner_id})
+            for partner_id in partner_ids
+        ]

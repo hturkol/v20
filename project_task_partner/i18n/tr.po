@@ -56,11 +56,6 @@ msgid "Partner"
 msgstr "İş Ortağı"
 
 #. module: project_task_partner
-#: model_terms:ir.ui.view,arch_db:project_task_partner.project_task_view_form_partner
-msgid "View Tasks"
-msgstr "Görevleri Gör"
-
-#. module: project_task_partner
 #: model:ir.model.constraint,message:project_task_partner.constraint_project_task_partner_task_partner_uniq
 msgid "This partner is already listed on the task."
 msgstr "Bu iş ortağı görevde zaten listeleniyor."
