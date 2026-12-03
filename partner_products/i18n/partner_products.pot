@@ -50,14 +50,9 @@ msgid "Customer"
 msgstr ""
 
 #. module: partner_products
-#: model:ir.model.fields,field_description:partner_products.field_res_partner_product__product_id
+#: model:ir.model.fields,field_description:partner_products.field_res_partner_product__product_tmpl_id
 #: model_terms:ir.ui.view,arch_db:partner_products.res_partner_product_search_view
 msgid "Product"
-msgstr ""
-
-#. module: partner_products
-#: model:ir.model.fields,field_description:partner_products.field_res_partner_product__product_tmpl_id
-msgid "Product Template"
 msgstr ""
 
 #. module: partner_products
@@ -100,7 +95,7 @@ msgstr ""
 
 #. module: partner_products
 #: model:ir.model.fields,field_description:partner_products.field_partner_product_version__product_tmpl_ids
-#: model:ir.model.fields,field_description:partner_products.field_partner_product_bulk_add__product_ids
+#: model:ir.model.fields,field_description:partner_products.field_partner_product_bulk_add__product_tmpl_ids
 #: model:ir.ui.menu,name:partner_products.menu_res_partner_product
 #: model_terms:ir.ui.view,arch_db:partner_products.res_partner_form_view
 msgid "Products"

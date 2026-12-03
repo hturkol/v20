@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_view_form_partner" model="ir.ui.view">
+        <field name="name">project.task.form.partner</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id' and @class='o_task_customer_field']" position="after">
+                <field name="is_multi_partner"
+                       invisible="not project_id or has_template_ancestor or has_project_template"/>
+            </xpath>
+            <xpath expr="//page[@name='extra_info']" position="before">
+                <page name="partners_page" string="Partners" invisible="not is_multi_partner">
+                    <field name="partner_line_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="partner_id" widget="res_partner_many2one"/>
+                            <button name="action_view_partner_tasks" type="object"
+                                    icon="fa-external-link" title="View Tasks"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

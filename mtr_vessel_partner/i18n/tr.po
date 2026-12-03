@@ -159,6 +159,7 @@ msgstr "Mükerrer IMO Numarası"
 
 #. module: mtr_vessel_partner
 #: code:addons/mtr_vessel_partner/models/res_partner.py:0
+#, python-format
 msgid ""
 "A vessel with IMO number %(imo)s already exists: %(names)s.\n"
 "You can still save this record if needed."

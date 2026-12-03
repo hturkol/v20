@@ -21,15 +21,11 @@ class ResPartnerProduct(models.Model):
         ondelete="cascade",
         index=True,
     )
-    product_id = fields.Many2one(
-        comodel_name="product.product",
+    product_tmpl_id = fields.Many2one(
+        comodel_name="product.template",
         string="Product",
         required=True,
         domain=[("sale_ok", "=", True)],
-    )
-    product_tmpl_id = fields.Many2one(
-        related="product_id.product_tmpl_id",
-        store=True,
         index=True,
     )
     version_id = fields.Many2one(
@@ -44,17 +40,17 @@ class ResPartnerProduct(models.Model):
         readonly=True,
     )
     product_tag_ids = fields.Many2many(
-        related="product_id.product_tmpl_id.product_tag_ids",
+        related="product_tmpl_id.product_tag_ids",
         string="Product Tags",
         store=True,
         readonly=True,
     )
     note = fields.Char()
 
-    @api.depends("partner_id", "product_id", "version_id")
+    @api.depends("partner_id", "product_tmpl_id", "version_id")
     def _compute_display_name(self):
         for line in self:
-            name = line.product_id.display_name or ""
+            name = line.product_tmpl_id.display_name or ""
             if line.version_id:
                 name = f"{name} ({line.version_id.name})"
             line.display_name = name

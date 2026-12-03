@@ -1,0 +1,66 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* project_task_partner
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 00:00+0000\n"
+"PO-Revision-Date: 2026-12-03 00:00+0000\n"
+"Last-Translator: Projet İş Çözümleri\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"Language: tr\n"
+
+#. module: project_task_partner
+#: model:ir.module.module,description:project_task_partner.module_project_task_partner
+msgid ""
+"\n"
+"Select one or multiple business partners on project tasks\n"
+msgstr ""
+"\n"
+"Proje görevlerinde tek veya çoklu iş ortağı seçimi\n"
+
+#. module: project_task_partner
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task__is_multi_partner
+msgid "Multi Partner"
+msgstr "Çoklu İş Ortağı"
+
+#. module: project_task_partner
+#: model:ir.model.fields,help:project_task_partner.field_project_task__is_multi_partner
+msgid ""
+"Show the Partners tab to select multiple business partners "
+"on this task."
+msgstr ""
+"Bu görevde birden fazla iş ortağı seçmek için İş Ortakları "
+"sekmeyi gösterir."
+
+#. module: project_task_partner
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task__partner_line_ids
+#: model_terms:ir.ui.view,arch_db:project_task_partner.project_task_view_form_partner
+msgid "Partners"
+msgstr "İş Ortakları"
+
+#. module: project_task_partner
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task_partner__task_id
+msgid "Task"
+msgstr "Görev"
+
+#. module: project_task_partner
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task_partner__partner_id
+msgid "Partner"
+msgstr "İş Ortağı"
+
+#. module: project_task_partner
+#: model_terms:ir.ui.view,arch_db:project_task_partner.project_task_view_form_partner
+msgid "View Tasks"
+msgstr "Görevleri Gör"
+
+#. module: project_task_partner
+#: model:ir.model.constraint,message:project_task_partner.constraint_project_task_partner_task_partner_uniq
+msgid "This partner is already listed on the task."
+msgstr "Bu iş ortağı görevde zaten listeleniyor."
