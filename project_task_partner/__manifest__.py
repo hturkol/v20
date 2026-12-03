@@ -16,7 +16,6 @@
     "license": "Other proprietary",
     "depends": ["project"],
     "data": [
-        "security/ir.access.csv",
         "views/project_task_views.xml",
     ],
     "installable": True,

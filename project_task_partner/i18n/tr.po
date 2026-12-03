@@ -40,22 +40,21 @@ msgstr ""
 "sekmeyi gösterir."
 
 #. module: project_task_partner
-#: model:ir.model.fields,field_description:project_task_partner.field_project_task__partner_line_ids
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task__multi_partner_ids
 #: model_terms:ir.ui.view,arch_db:project_task_partner.project_task_view_form_partner
 msgid "Partners"
 msgstr "İş Ortakları"
 
 #. module: project_task_partner
-#: model:ir.model.fields,field_description:project_task_partner.field_project_task_partner__task_id
-msgid "Task"
-msgstr "Görev"
+#: model:ir.model.fields,help:project_task_partner.field_project_task__multi_partner_ids
+msgid ""
+"Additional business partners on this task. Used instead of "
+"the Customer field when Multi Partner is enabled."
+msgstr ""
+"Bu görevdeki ek iş ortakları. Çoklu İş Ortağı etkinken "
+"Müşteri alanı yerine kullanılır."
 
 #. module: project_task_partner
-#: model:ir.model.fields,field_description:project_task_partner.field_project_task_partner__partner_id
-msgid "Partner"
-msgstr "İş Ortağı"
-
-#. module: project_task_partner
-#: model:ir.model.constraint,message:project_task_partner.constraint_project_task_partner_task_partner_uniq
-msgid "This partner is already listed on the task."
-msgstr "Bu iş ortağı görevde zaten listeleniyor."
+#: model_terms:ir.ui.view,arch_db:project_task_partner.project_task_view_form_partner
+msgid "Search and add partners..."
+msgstr "İş ortağı arayın ve ekleyin..."

@@ -6,5 +6,4 @@
 # Use of this file is governed by the LICENSE file included
 # in the root of this repository.
 from . import project_task
-from . import project_task_partner
 from . import res_partner

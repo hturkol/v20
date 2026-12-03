@@ -34,14 +34,14 @@ class ResPartner(models.Model):
 
         # add tasks where this partner (or one of its children) is listed
         # as an additional partner on a multi-partner task
-        line_data = self.env['project.task.partner']._read_group(
+        partner_data = self.env['project.task']._read_group(
             domain=[
-                ('partner_id', 'in', all_partners.ids),
-                ('task_id.is_multi_partner', '=', True),
+                ('multi_partner_ids', 'in', all_partners.ids),
+                ('is_multi_partner', '=', True),
             ],
-            groupby=['partner_id'], aggregates=['__count'],
+            groupby=['multi_partner_ids'], aggregates=['__count'],
         )
-        for partner, count in line_data:
+        for partner, count in partner_data:
             while partner:
                 if partner.id in self_ids:
                     partner.task_count += count
@@ -59,7 +59,7 @@ class ResPartner(models.Model):
                     ('partner_id', 'in', partner_ids),
                 '&',
                     ('is_multi_partner', '=', True),
-                    ('partner_line_ids.partner_id', 'in', partner_ids),
+                    ('multi_partner_ids', 'in', partner_ids),
         ]
 
     def action_view_tasks(self):
