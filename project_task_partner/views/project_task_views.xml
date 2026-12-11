@@ -17,6 +17,17 @@
                            placeholder="Search and add partners..."/>
                 </page>
             </xpath>
+            <!-- Partner column visible in the Sub-tasks list; multi-partner
+                 columns available via the column picker -->
+            <xpath expr="//page[@name='sub_tasks_page']//field[@name='partner_id']" position="attributes">
+                <attribute name="optional">show</attribute>
+                <attribute name="invisible">0</attribute>
+                <attribute name="column_invisible">0</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sub_tasks_page']//field[@name='partner_id']" position="after">
+                <field name="is_multi_partner" optional="hide"/>
+                <field name="multi_partner_ids" widget="many2many_tags" optional="hide"/>
+            </xpath>
         </field>
     </record>
 </odoo>
