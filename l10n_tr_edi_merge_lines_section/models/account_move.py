@@ -7,6 +7,11 @@
 # in the root of this repository.
 from odoo import models
 
+try:
+    from odoo.addons.l10n_tr_edi_merge_lines.models.account_move import MERGE_DESC_KEY
+except ImportError:  # pragma: no cover - fallback if the constant is renamed
+    MERGE_DESC_KEY = '_l10n_tr_edi_merge_desc'
+
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
@@ -27,23 +32,15 @@ class AccountMove(models.Model):
 
     def _edi_invoice_line_payload(self, line, line_number):
         payload = super()._edi_invoice_line_payload(line, line_number)
-        if not payload:
+        if not payload or not isinstance(payload, dict):
             return payload
 
+        # l10n_tr_edi_merge_lines (20.0) gruplamayı ve satır baskısını
+        # MERGE_DESC_KEY üzerinden yapar; section etiketini oraya yazınca
+        # aynı section altındaki ürünler tek UBL satırında birleşir.
         section_label = (getattr(self, '_edi_section_label_map', None) or {}).get(line.id)
-        if not section_label:
-            return payload
-
-        item = payload.setdefault('item', {})
-        description = (item.get('description') or item.get('name') or '').strip()
-        # Section etiketi açıklamanın SON satırı olmalı: merge addon'u
-        # gruplamayı item.description'ın son satırından yapıyor.
-        item['description'] = (
-            f'{description}\n{section_label}' if description else section_label
-        )
-        # Birleşen satırın adı section olur; ürün bilgisini note'ta koru.
-        if not payload.get('note'):
-            payload['note'] = (line.name or '').strip() or item.get('name') or ''
+        if section_label:
+            payload[MERGE_DESC_KEY] = section_label
         return payload
 
     def _edi_build_section_label_map(self):

@@ -7,7 +7,7 @@
 # in the root of this repository.
 {
     'name': 'L10n TR EDI Merge Lines Section',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Localization/Turkey',
     'summary': 'Distribute invoice section titles into e-invoice line descriptions',
     'description': """
