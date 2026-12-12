@@ -8,3 +8,4 @@
 from . import helpdesk_ticket
 from . import project_task
 from . import product_template
+from . import product_product

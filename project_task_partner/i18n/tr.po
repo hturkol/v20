@@ -17,7 +17,7 @@ msgstr ""
 "Language: tr\n"
 
 #. module: project_task_partner
-#: model:ir.module.module,description:project_task_partner.module_project_task_partner
+#: model:ir.module.module,description:base.module_project_task_partner
 msgid ""
 "\n"
 "Select one or multiple business partners on project tasks\n"

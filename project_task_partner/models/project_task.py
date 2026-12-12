@@ -35,7 +35,7 @@ class ProjectTask(models.Model):
         # the Sub-tasks list passes 'default_partner_id' from the parent;
         # clear it when the parent is in multi-partner mode so the
         # sub-task starts with a free partner choice
-        parent_id = res.get('parent_id') or self._context.get('default_parent_id')
+        parent_id = res.get('parent_id') or self.env.context.get('default_parent_id')
         if parent_id and 'partner_id' in res:
             parent = self.env['project.task'].browse(parent_id)
             if parent.exists() and parent.is_multi_partner:
@@ -50,7 +50,32 @@ class ProjectTask(models.Model):
             if (vals.get('is_multi_partner') and vals.get('partner_id')
                     and 'multi_partner_ids' not in vals):
                 vals['multi_partner_ids'] = [(6, 0, [vals['partner_id']])]
-        return super().create(vals_list)
+        tasks = super().create(vals_list)
+        tasks._propagate_partners_to_parent()
+        return tasks
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {'partner_id', 'multi_partner_ids', 'parent_id'} & vals.keys():
+            self._propagate_partners_to_parent()
+        return res
+
+    def _propagate_partners_to_parent(self):
+        """Roll sub-task partners up into the Partners tab of every
+        multi-partner ancestor of the task."""
+        for task in self:
+            partners = task.partner_id | task.multi_partner_ids
+            if not partners:
+                continue
+            ancestor = task.parent_id
+            while ancestor:
+                if ancestor.is_multi_partner:
+                    missing = partners - ancestor.multi_partner_ids
+                    if missing:
+                        ancestor.sudo().write({'multi_partner_ids': [
+                            (4, partner_id) for partner_id in missing.ids
+                        ]})
+                ancestor = ancestor.parent_id
 
     @api.onchange('is_multi_partner')
     def _onchange_is_multi_partner(self):
