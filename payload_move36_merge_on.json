@@ -1,0 +1,211 @@
+{
+  "customization_id": "TR1.2.1",
+  "ubl_version_id": "2.1",
+  "id": "ESFAT/2026/00006",
+  "uuid": "e1d1ca84-6e04-4e8d-ba31-ac0401a37c6c",
+  "issue_date": "2026-12-14",
+  "issue_time": "17:09:29",
+  "invoice_type_code": "SATIS",
+  "document_currency_code": "TRY",
+  "profile_id": "EARSIVFATURA",
+  "notes": [
+    "Satış Koşulları: https://demo20.odoobulut.com/terms [1]",
+    "[1] https://demo20.odoobulut.com/terms",
+    "Sadece : İKİBİNALTIYÜZKIRKÜÇ Türk Lirası ALTMIŞ Kuruş"
+  ],
+  "additional_document_references": [
+    {
+      "id": "ELEKTRONIK",
+      "issue_date": "2026-12-14",
+      "document_type_code": "EREPSENDT"
+    },
+    {
+      "id": "Sadece : İKİBİNALTIYÜZKIRKÜÇ Türk Lirası ALTMIŞ Kuruş",
+      "issue_date": "2026-12-14",
+      "document_type": "TOTAL_NET_STR"
+    }
+  ],
+  "accounting_supplier_party": {
+    "tax_id": "7330396679",
+    "party_identifications": [
+      {
+        "scheme_id": "VKN",
+        "value": "7330396679"
+      }
+    ],
+    "address": {
+      "street": "Adres",
+      "building_number": "Adres2",
+      "city": "Şişli",
+      "city_subdivision_name": "İstanbul",
+      "postal_zone": "34000",
+      "country": "TR",
+      "country_name": "Türkiye"
+    },
+    "tax_scheme_name": "Kağıthane Vergi Dairesi Müdürlüğü",
+    "name": "Şirketim Aş."
+  },
+  "accounting_customer_party": {
+    "tax_id": "TR1234567890",
+    "party_identifications": [
+      {
+        "scheme_id": "VKN",
+        "value": "1234567890"
+      }
+    ],
+    "address": {
+      "street": "Organize Sanayi Bölgesi 1. Cadde No:10",
+      "building_number": null,
+      "city": "İstanbul",
+      "city_subdivision_name": "İstanbul",
+      "postal_zone": "34000",
+      "country": "TR",
+      "country_name": "Türkiye"
+    },
+    "name": "X Müşterisi"
+  },
+  "order_reference": null,
+  "billing_references": [],
+  "originator_document_references": [],
+  "allowance_charges": null,
+  "payment_terms": {
+    "payment_due_date": "2026-12-14"
+  },
+  "payment_means": null,
+  "deliveries": [],
+  "tax_totals": [
+    {
+      "tax_amount": 440.59999999999997,
+      "currency": "TRY",
+      "subtotals": [
+        {
+          "currency": "TRY",
+          "taxable_amount": 2203.0,
+          "tax_amount": 440.59999999999997,
+          "calculation_sequence_numeric": 1,
+          "percent": 20.0,
+          "tax_category": {
+            "tax_scheme": {
+              "name": "KDV %20",
+              "tax_type_code": "0015"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "withholding_tax_totals": [],
+  "legal_monetary_total": {
+    "allowance_total_amount": null,
+    "line_extension_amount": 2203.0,
+    "tax_exclusive_amount": 2203.0,
+    "tax_inclusive_amount": 2643.6,
+    "payable_amount": 2643.6,
+    "currency": "TRY"
+  },
+  "lines": [
+    {
+      "id": "1",
+      "quantity": 1.0,
+      "note": "12.12.2026",
+      "unit_code": "KGM",
+      "price": 701.0,
+      "currency": "TRY",
+      "line_extension_amount": 701.0,
+      "item": {
+        "name": "Test 1",
+        "description": "Test 1",
+        "sellers_item_identification": {
+          "id": "CK-5X5"
+        }
+      },
+      "tax_total": {
+        "tax_amount": 140.2,
+        "currency": "TRY",
+        "subtotals": [
+          {
+            "currency": "TRY",
+            "taxable_amount": 701.0,
+            "tax_amount": 140.2,
+            "calculation_sequence_numeric": 1,
+            "percent": 20.0,
+            "tax_category": {
+              "tax_scheme": {
+                "name": "KDV %20",
+                "tax_type_code": "0015"
+              }
+            }
+          }
+        ]
+      },
+      "withholding_tax_totals": []
+    },
+    {
+      "id": "2",
+      "quantity": 1.0,
+      "note": "test2",
+      "unit_code": "C62",
+      "price": 1500.0,
+      "currency": "TRY",
+      "line_extension_amount": 1500.0,
+      "item": {
+        "name": "Test 2",
+        "description": "Test 2"
+      },
+      "tax_total": {
+        "tax_amount": 300.0,
+        "currency": "TRY",
+        "subtotals": [
+          {
+            "currency": "TRY",
+            "taxable_amount": 1500.0,
+            "tax_amount": 300.0,
+            "calculation_sequence_numeric": 1,
+            "percent": 20.0,
+            "tax_category": {
+              "tax_scheme": {
+                "name": "KDV %20",
+                "tax_type_code": "0015"
+              }
+            }
+          }
+        ]
+      },
+      "withholding_tax_totals": []
+    },
+    {
+      "id": "3",
+      "quantity": 1.0,
+      "note": "test3",
+      "unit_code": "HUR",
+      "price": 2.0,
+      "currency": "TRY",
+      "line_extension_amount": 2.0,
+      "item": {
+        "name": "Test 2",
+        "description": "Test 2"
+      },
+      "tax_total": {
+        "tax_amount": 0.4,
+        "currency": "TRY",
+        "subtotals": [
+          {
+            "currency": "TRY",
+            "taxable_amount": 2.0,
+            "tax_amount": 0.4,
+            "calculation_sequence_numeric": 1,
+            "percent": 20.0,
+            "tax_category": {
+              "tax_scheme": {
+                "name": "KDV %20",
+                "tax_type_code": "0015"
+              }
+            }
+          }
+        ]
+      },
+      "withholding_tax_totals": []
+    }
+  ],
+  "despatch_document_references": []
+}

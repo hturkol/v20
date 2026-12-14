@@ -1,0 +1,216 @@
+{
+  "customization_id": "TR1.2.1",
+  "ubl_version_id": "2.1",
+  "id": "TASLAK",
+  "uuid": "abb0a3e3-b494-4f3a-8c06-43ea82a2bb39",
+  "issue_date": "2026-12-14",
+  "issue_time": "16:43:38",
+  "invoice_type_code": "SATIS",
+  "document_currency_code": "TRY",
+  "profile_id": "EARSIVFATURA",
+  "notes": [
+    "Terms & Conditions: https://demo20.odoobulut.com/terms",
+    "Sadece : ALTIYÜZ Türk Lirası"
+  ],
+  "additional_document_references": [
+    {
+      "id": "ELEKTRONIK",
+      "issue_date": "2026-12-14",
+      "document_type_code": "EREPSENDT"
+    },
+    {
+      "id": "Sadece : ALTIYÜZ Türk Lirası",
+      "issue_date": "2026-12-14",
+      "document_type": "TOTAL_NET_STR"
+    }
+  ],
+  "accounting_supplier_party": {
+    "tax_id": "7330396679",
+    "party_identifications": [
+      {
+        "scheme_id": "VKN",
+        "value": "7330396679"
+      }
+    ],
+    "address": {
+      "street": "Adres",
+      "building_number": "Adres2",
+      "city": "Şişli",
+      "city_subdivision_name": "İstanbul",
+      "postal_zone": "34000",
+      "country": "TR",
+      "country_name": "Türkiye"
+    },
+    "tax_scheme_name": "Kağıthane Vergi Dairesi Müdürlüğü",
+    "name": "Şirketim Aş."
+  },
+  "accounting_customer_party": {
+    "tax_id": "TR1234567890",
+    "party_identifications": [
+      {
+        "scheme_id": "VKN",
+        "value": "1234567890"
+      }
+    ],
+    "address": {
+      "street": "Organize Sanayi Bölgesi 1. Cadde No:10",
+      "building_number": null,
+      "city": "İstanbul",
+      "city_subdivision_name": "İstanbul",
+      "postal_zone": "34000",
+      "country": "TR",
+      "country_name": "Türkiye"
+    },
+    "name": "X Müşterisi"
+  },
+  "order_reference": null,
+  "billing_references": [],
+  "originator_document_references": [],
+  "allowance_charges": null,
+  "payment_terms": {
+    "payment_due_date": "2026-12-14"
+  },
+  "payment_means": null,
+  "deliveries": [],
+  "tax_totals": [
+    {
+      "tax_amount": 100.0,
+      "currency": "TRY",
+      "subtotals": [
+        {
+          "currency": "TRY",
+          "taxable_amount": 500.0,
+          "tax_amount": 100.0,
+          "calculation_sequence_numeric": 1,
+          "percent": 20.0,
+          "tax_category": {
+            "tax_scheme": {
+              "name": "KDV %20",
+              "tax_type_code": "0015"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "withholding_tax_totals": [],
+  "legal_monetary_total": {
+    "allowance_total_amount": null,
+    "line_extension_amount": 500.0,
+    "tax_exclusive_amount": 500.0,
+    "tax_inclusive_amount": 600.0,
+    "payable_amount": 600.0,
+    "currency": "TRY"
+  },
+  "lines": [
+    {
+      "id": "1",
+      "quantity": 1.0,
+      "note": "Ürün X",
+      "unit_code": "KGM",
+      "price": 100.0,
+      "currency": "TRY",
+      "line_extension_amount": 100.0,
+      "item": {
+        "name": "[CK-5X5] ÇİLEK KÜP 5X5 MM",
+        "description": "Ürün X",
+        "sellers_item_identification": {
+          "id": "CK-5X5"
+        }
+      },
+      "tax_total": {
+        "tax_amount": 20.0,
+        "currency": "TRY",
+        "subtotals": [
+          {
+            "currency": "TRY",
+            "taxable_amount": 100.0,
+            "tax_amount": 20.0,
+            "calculation_sequence_numeric": 1,
+            "percent": 20.0,
+            "tax_category": {
+              "tax_scheme": {
+                "name": "KDV %20",
+                "tax_type_code": "0015"
+              }
+            }
+          }
+        ]
+      },
+      "withholding_tax_totals": []
+    },
+    {
+      "id": "2",
+      "quantity": 2.0,
+      "note": "Ürün Y",
+      "unit_code": "KGM",
+      "price": 50.0,
+      "currency": "TRY",
+      "line_extension_amount": 100.0,
+      "item": {
+        "name": "[CK-5X5] ÇİLEK KÜP 5X5 MM",
+        "description": "Ürün Y",
+        "sellers_item_identification": {
+          "id": "CK-5X5"
+        }
+      },
+      "tax_total": {
+        "tax_amount": 20.0,
+        "currency": "TRY",
+        "subtotals": [
+          {
+            "currency": "TRY",
+            "taxable_amount": 100.0,
+            "tax_amount": 20.0,
+            "calculation_sequence_numeric": 1,
+            "percent": 20.0,
+            "tax_category": {
+              "tax_scheme": {
+                "name": "KDV %20",
+                "tax_type_code": "0015"
+              }
+            }
+          }
+        ]
+      },
+      "withholding_tax_totals": []
+    },
+    {
+      "id": "3",
+      "quantity": 1.0,
+      "note": "Ürün Z",
+      "unit_code": "KGM",
+      "price": 300.0,
+      "currency": "TRY",
+      "line_extension_amount": 300.0,
+      "item": {
+        "name": "[CK-5X5] ÇİLEK KÜP 5X5 MM",
+        "description": "Ürün Z",
+        "sellers_item_identification": {
+          "id": "CK-5X5"
+        }
+      },
+      "tax_total": {
+        "tax_amount": 60.0,
+        "currency": "TRY",
+        "subtotals": [
+          {
+            "currency": "TRY",
+            "taxable_amount": 300.0,
+            "tax_amount": 60.0,
+            "calculation_sequence_numeric": 1,
+            "percent": 20.0,
+            "tax_category": {
+              "tax_scheme": {
+                "name": "KDV %20",
+                "tax_type_code": "0015"
+              }
+            }
+          }
+        ]
+      },
+      "withholding_tax_totals": []
+    }
+  ],
+  "despatch_document_references": []
+}
