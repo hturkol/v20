@@ -22,6 +22,9 @@ Features:
 * The section title becomes the last description line, which is the merge
   grouping key — so all products under the same section (same tax/UoM)
   collapse into a single UBL InvoiceLine named after the section
+* Adds an "EDI Note" field on invoice lines and section lines; when
+  "Merge Lines" is enabled the note is written to the UBL InvoiceLine
+  Note element (section note takes priority over the line note)
 * Only affects the e-invoice UBL XML output; invoice lines are untouched
     """,
     'author': 'Projet İş Çözümleri Ltd. Şti.',
@@ -33,6 +36,7 @@ Features:
         'l10n_tr_edi_merge_lines',
     ],
     'data': [
+        'views/account_move_views.xml',
     ],
     'installable': True,
     'application': False,

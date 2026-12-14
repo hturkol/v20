@@ -6,3 +6,4 @@
 # Use of this file is governed by the LICENSE file included
 # in the root of this repository.
 from . import account_move
+from . import account_move_line

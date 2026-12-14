@@ -41,13 +41,15 @@ class TestMergeLinesSection(TransactionCase):
             'company_id': cls.company.id,
         })
 
-    def _product_line(self, name, qty, price):
+    def _product_line(self, name, qty, price, note=None):
         vals = {
             'product_id': self.product.id,
             'name': name,
             'quantity': qty,
             'price_unit': price,
         }
+        if note:
+            vals['l10n_tr_edi_note'] = note
         if self.tax:
             vals['tax_ids'] = [(6, 0, self.tax.ids)]
         return Command.create(vals)
@@ -111,3 +113,52 @@ class TestMergeLinesSection(TransactionCase):
         self.assertEqual(section_line['line_extension_amount'], 100.0)
         other = next(l for l in lines if l['item']['name'] == 'Danışmanlık Hizmeti')
         self.assertEqual(other['line_extension_amount'], 500.0)
+
+    def test_section_note_propagates_to_merged_line(self):
+        move = self._create_invoice(True, [
+            Command.create({
+                'display_type': 'line_section',
+                'name': 'Danışmanlık',
+                'l10n_tr_edi_note': 'Dönem: 01.12.2026 - 01.03.2027',
+            }),
+            self._product_line('Hizmet A', 1, 100),
+            self._product_line('Hizmet B', 2, 50),
+        ])
+        lines = move._edi_invoice_lines_payload()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0].get('note'), 'Dönem: 01.12.2026 - 01.03.2027')
+
+    def test_section_note_overrides_line_note(self):
+        move = self._create_invoice(True, [
+            Command.create({
+                'display_type': 'line_section',
+                'name': 'Danışmanlık',
+                'l10n_tr_edi_note': 'Section Notu',
+            }),
+            self._product_line('Hizmet A', 1, 100, note='Satır Notu'),
+        ])
+        lines = move._edi_invoice_lines_payload()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0].get('note'), 'Section Notu')
+
+    def test_line_note_outside_section(self):
+        move = self._create_invoice(True, [
+            self._product_line('Hizmet A', 1, 100, note='Satır Notu'),
+        ])
+        lines = move._edi_invoice_lines_payload()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0].get('note'), 'Satır Notu')
+
+    def test_note_ignored_when_merge_flag_off(self):
+        move = self._create_invoice(False, [
+            Command.create({
+                'display_type': 'line_section',
+                'name': 'Danışmanlık',
+                'l10n_tr_edi_note': 'Section Notu',
+            }),
+            self._product_line('Hizmet A', 1, 100, note='Satır Notu'),
+        ])
+        lines = move._edi_invoice_lines_payload()
+        for line in lines:
+            self.assertNotIn('Section Notu', line.get('note') or '')
+            self.assertNotIn('Satır Notu', line.get('note') or '')
