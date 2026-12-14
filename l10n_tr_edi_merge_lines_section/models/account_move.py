@@ -12,6 +12,8 @@ try:
 except ImportError:  # pragma: no cover - fallback if the constant is renamed
     MERGE_DESC_KEY = '_l10n_tr_edi_merge_desc'
 
+_SECTION_LABEL_MAP_KEY = '_l10n_tr_edi_merge_lines_section_map'
+
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
@@ -24,10 +26,13 @@ class AccountMove(models.Model):
 
     def _edi_invoice_lines_payload(self):
         self.ensure_one()
-        if self.l10n_tr_edi_merge_lines:
-            self._edi_section_label_map = self._edi_build_section_label_map()
-        else:
-            self._edi_section_label_map = {}
+        # Odoo recordset'lerine attribute yazılamaz; section haritası
+        # context üzerinden _edi_invoice_line_payload'a taşınır.
+        labels = (
+            self._edi_build_section_label_map()
+            if self.l10n_tr_edi_merge_lines else {}
+        )
+        self = self.with_context(**{_SECTION_LABEL_MAP_KEY: labels})
         return super()._edi_invoice_lines_payload()
 
     def _edi_invoice_line_payload(self, line, line_number):
@@ -38,7 +43,8 @@ class AccountMove(models.Model):
         # l10n_tr_edi_merge_lines (20.0) gruplamayı ve satır baskısını
         # MERGE_DESC_KEY üzerinden yapar; section etiketini oraya yazınca
         # aynı section altındaki ürünler tek UBL satırında birleşir.
-        section_label = (getattr(self, '_edi_section_label_map', None) or {}).get(line.id)
+        labels = self.env.context.get(_SECTION_LABEL_MAP_KEY) or {}
+        section_label = labels.get(line.id)
         if section_label:
             payload[MERGE_DESC_KEY] = section_label
         return payload
