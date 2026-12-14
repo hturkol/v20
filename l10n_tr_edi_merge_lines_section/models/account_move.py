@@ -63,8 +63,14 @@ class AccountMove(models.Model):
                 f'{description}\n{section_label}' if description else section_label
             )
 
-        # Not önceliği: section notu > satır notu > line.name'den türetilen
-        note = (info.get('note') or line.l10n_tr_edi_note or '').strip()
+        # Not önceliği: section notu > satır notu > section'daki ilk dolu
+        # satır notu > line.name'den türetilen
+        note = (
+            info.get('note')
+            or line.l10n_tr_edi_note
+            or info.get('first_note')
+            or ''
+        ).strip()
         if note:
             payload['note'] = note
         elif section_label and not payload.get('note'):
@@ -89,9 +95,20 @@ class AccountMove(models.Model):
         labels = {}
         section = subsection = None
         section_note = sub_note = ''
+        # Her section grubunun üyelerini topla; section notu boşken
+        # grubun en üstündeki dolu satır notunu fallback olarak kullanacağız.
+        groups = []
+        members = []
+
+        def flush_group():
+            if members:
+                groups.append(members)
+                members.clear()
+
         for inv_line in self.invoice_line_ids.sorted(lambda l: (l.sequence, l.id)):
             display_type = inv_line.display_type
             if display_type == 'line_section':
+                flush_group()
                 section = (inv_line.name or '').strip()
                 section_note = (inv_line.l10n_tr_edi_note or '').strip()
                 subsection = None
@@ -102,6 +119,17 @@ class AccountMove(models.Model):
             elif display_type not in self._EDI_PAYLOAD_EXCLUDED_DISPLAY_TYPES:
                 label = ' - '.join(x for x in (section, subsection) if x)
                 note = sub_note or section_note
+                line_note = (inv_line.l10n_tr_edi_note or '').strip()
                 if label or note:
-                    labels[inv_line.id] = {'label': label, 'note': note}
+                    info = {'label': label, 'note': note, 'first_note': ''}
+                    labels[inv_line.id] = info
+                    members.append((info, line_note))
+        flush_group()
+
+        for group in groups:
+            first_note = next(
+                (n for _, n in group if n), ''
+            )
+            for info, _ in group:
+                info['first_note'] = first_note
         return labels
