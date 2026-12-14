@@ -52,14 +52,16 @@ class AccountMove(models.Model):
     def _edi_build_section_label_map(self):
         """invoice_line_id -> 'Section - Alt Bölüm' etiketi eşlemesi kurar.
 
-        Payload üretimiyle aynı sırayı (id) kullanır; section/subsection
+        Section üyeliği faturadaki görsel sırayla (sequence) belirlenir;
+        id sırası güvenilmez çünkü section sonradan eklenince id'si
+        altındaki ürünlerden büyük olabilir. section/subsection
         satırları görüldükçe güncellenen etiket, altlarındaki ürün
         satırlarına atanır.
         """
         self.ensure_one()
         labels = {}
         section = subsection = None
-        for inv_line in self.invoice_line_ids.sorted('id'):
+        for inv_line in self.invoice_line_ids.sorted(lambda l: (l.sequence, l.id)):
             display_type = inv_line.display_type
             if display_type == 'line_section':
                 section = (inv_line.name or '').strip()
