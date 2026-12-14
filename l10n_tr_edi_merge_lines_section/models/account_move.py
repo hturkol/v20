@@ -9,8 +9,10 @@ from odoo import models
 
 try:
     from odoo.addons.l10n_tr_edi_merge_lines.models.account_move import MERGE_DESC_KEY
-except ImportError:  # pragma: no cover - fallback if the constant is renamed
+    _HAS_MERGE_DESC_KEY = True
+except ImportError:  # pragma: no cover - merge sürümü MERGE_DESC_KEY kullanmıyor
     MERGE_DESC_KEY = '_l10n_tr_edi_merge_desc'
+    _HAS_MERGE_DESC_KEY = False
 
 _SECTION_LABEL_MAP_KEY = '_l10n_tr_edi_merge_lines_section_map'
 
@@ -40,13 +42,25 @@ class AccountMove(models.Model):
         if not payload or not isinstance(payload, dict):
             return payload
 
-        # l10n_tr_edi_merge_lines (20.0) gruplamayı ve satır baskısını
-        # MERGE_DESC_KEY üzerinden yapar; section etiketini oraya yazınca
-        # aynı section altındaki ürünler tek UBL satırında birleşir.
+        # Section etiketini merge'in gruplama kanalına yazıyoruz:
+        # - MERGE_DESC_KEY: sadece merge sürümü bu sabiti kullanıyorsa
+        # - item.description SON satırı: 19.0 tarzı son-satır gruplaması
         labels = self.env.context.get(_SECTION_LABEL_MAP_KEY) or {}
         section_label = labels.get(line.id)
-        if section_label:
+        if not section_label:
+            return payload
+
+        if _HAS_MERGE_DESC_KEY:
             payload[MERGE_DESC_KEY] = section_label
+
+        item = payload.setdefault('item', {})
+        description = (item.get('description') or item.get('name') or '').strip()
+        item['description'] = (
+            f'{description}\n{section_label}' if description else section_label
+        )
+        # Birleşen satırın adı section olur; ürün bilgisini note'ta koru.
+        if not payload.get('note'):
+            payload['note'] = (line.name or '').strip() or item.get('name') or ''
         return payload
 
     def _edi_build_section_label_map(self):
