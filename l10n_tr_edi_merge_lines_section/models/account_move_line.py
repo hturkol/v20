@@ -18,7 +18,3 @@ class AccountMoveLine(models.Model):
              'note is propagated to the merged UBL line (section note takes '
              'priority over the product line note).',
     )
-    l10n_tr_edi_merge_lines = fields.Boolean(
-        related='move_id.l10n_tr_edi_merge_lines',
-        string='Merge Lines',
-    )
