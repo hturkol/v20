@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_apply_period_pricing" model="ir.actions.server">
+        <field name="name">Apply Period Pricing</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code">records.action_apply_subscription_period_pricing()</field>
+    </record>
+</odoo>

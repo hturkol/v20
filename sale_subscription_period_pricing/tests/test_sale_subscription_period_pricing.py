@@ -46,14 +46,16 @@ class TestSubscriptionPeriodPricing(TransactionCase):
             'billing_period_unit': 'year',
         })
 
-    def _new_order(self, price=100.0, product=None):
+    def _new_order(self, lines=None):
+        if lines is None:
+            lines = [(0, 0, {
+                'product_id': self.product.id,
+                'product_uom_qty': 1,
+                'price_unit': 100.0,
+            })]
         return self.env['sale.order'].create({
             'partner_id': self.partner.id,
-            'order_line': [(0, 0, {
-                'product_id': (product or self.product).id,
-                'product_uom_qty': 1,
-                'price_unit': price,
-            })],
+            'order_line': lines,
         })
 
     def _set_plan(self, order, plan):
@@ -62,30 +64,40 @@ class TestSubscriptionPeriodPricing(TransactionCase):
         return form.save()
 
     def test_monthly_basis_yearly_plan_multiplies(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
         self.assertEqual(order.order_line.price_unit, 1200.0)
-        self.assertEqual(order.subscription_period_months, 12)
+        self.assertEqual(order.order_line.subscription_period_months, 12)
 
     def test_monthly_basis_quarterly_plan_multiplies(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_quarterly)
         self.assertEqual(order.order_line.price_unit, 300.0)
 
     def test_yearly_basis_monthly_plan_divides(self):
-        order = self._new_order(price=1200.0)
+        order = self._new_order(lines=[(0, 0, {
+            'product_id': self.product.id,
+            'product_uom_qty': 1,
+            'price_unit': 1200.0,
+            'subscription_price_basis': 'yearly',
+        })])
         order.price_basis = 'yearly'
         order = self._set_plan(order, self.plan_monthly)
         self.assertEqual(order.order_line.price_unit, 100.0)
 
     def test_yearly_basis_yearly_plan_keeps_price(self):
-        order = self._new_order(price=1200.0)
+        order = self._new_order(lines=[(0, 0, {
+            'product_id': self.product.id,
+            'product_uom_qty': 1,
+            'price_unit': 1200.0,
+            'subscription_price_basis': 'yearly',
+        })])
         order.price_basis = 'yearly'
         order = self._set_plan(order, self.plan_yearly)
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
     def test_plan_removal_restores_base_price(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
         self.assertEqual(order.order_line.price_unit, 1200.0)
         order = self._set_plan(order, False)
@@ -93,56 +105,62 @@ class TestSubscriptionPeriodPricing(TransactionCase):
         self.assertEqual(order.subscription_period_months, 0)
 
     def test_plan_switch_back_to_monthly_divides(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
-        self.assertEqual(order.order_line.price_unit, 1200.0)
         order = self._set_plan(order, self.plan_monthly)
         self.assertEqual(order.order_line.price_unit, 100.0)
 
     def test_plan_switch_yearly_to_quarterly(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
         order = self._set_plan(order, self.plan_quarterly)
         self.assertEqual(order.order_line.price_unit, 300.0)
 
     def test_repeated_plan_selection_does_not_compound(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
         order = self._set_plan(order, self.plan_monthly)
         order = self._set_plan(order, self.plan_yearly)
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
-    def test_plan_change_converts_immediately(self):
-        order = self._new_order(price=100.0)
+    def test_mixed_period_lines_convert_per_line(self):
+        """A monthly-priced line and a yearly-priced line on the same
+        order must each convert from their own declared period."""
+        order = self._new_order(lines=[
+            (0, 0, {'product_id': self.product.id, 'product_uom_qty': 1,
+                    'price_unit': 100.0,
+                    'subscription_price_basis': 'monthly'}),
+            (0, 0, {'product_id': self.product.id, 'product_uom_qty': 1,
+                    'price_unit': 1200.0,
+                    'subscription_price_basis': 'yearly'}),
+        ])
         order = self._set_plan(order, self.plan_yearly)
-        # Onchange converts in the form without needing the apply button
-        self.assertEqual(order.order_line.price_unit, 1200.0)
-        self.assertFalse(order.period_pricing_pending)
+        prices = sorted(order.order_line.mapped('price_unit'))
+        self.assertEqual(prices, [1200.0, 1200.0])
 
     def test_apply_button_is_idempotent(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
         order.action_apply_subscription_period_pricing()
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
     def test_confirm_does_not_reconvert(self):
-        order = self._new_order(price=100.0)
+        order = self._new_order()
         order = self._set_plan(order, self.plan_yearly)
         order.action_confirm()
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
     def test_non_subscription_line_untouched(self):
-        order = self.env['sale.order'].create({
-            'partner_id': self.partner.id,
-            'order_line': [
-                (0, 0, {'product_id': self.product.id, 'product_uom_qty': 1,
-                        'price_unit': 100.0}),
-                (0, 0, {'product_id': self.one_time.id, 'product_uom_qty': 1,
-                        'price_unit': 50.0}),
-            ],
-        })
+        order = self._new_order(lines=[
+            (0, 0, {'product_id': self.product.id, 'product_uom_qty': 1,
+                    'price_unit': 100.0}),
+            (0, 0, {'product_id': self.one_time.id, 'product_uom_qty': 1,
+                    'price_unit': 50.0}),
+        ])
         order = self._set_plan(order, self.plan_yearly)
-        sub_line = order.order_line.filtered(lambda l: l.product_id == self.product)
-        other_line = order.order_line.filtered(lambda l: l.product_id == self.one_time)
+        sub_line = order.order_line.filtered(
+            lambda l: l.product_id == self.product)
+        other_line = order.order_line.filtered(
+            lambda l: l.product_id == self.one_time)
         self.assertEqual(sub_line.price_unit, 1200.0)
         self.assertEqual(other_line.price_unit, 50.0)

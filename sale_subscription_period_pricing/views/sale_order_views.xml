@@ -5,15 +5,14 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="action_apply_subscription_period_pricing"
-                        type="object" string="Apply Period Pricing"
-                        class="btn-primary"
-                        invisible="state != 'draft' or not period_pricing_pending"/>
-            </xpath>
             <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="after">
                 <field name="price_basis" readonly="state in ['cancel', 'sale']"/>
-                <field name="period_pricing_pending" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="recurring_invoice" column_invisible="1"/>
+                <field name="subscription_price_basis"
+                       column_invisible="not recurring_invoice"
+                       readonly="state in ['cancel', 'sale']"/>
             </xpath>
         </field>
     </record>

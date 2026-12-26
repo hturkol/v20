@@ -25,11 +25,6 @@ class SaleOrder(models.Model):
              'prices are expressed in. 0 means prices are in the Price '
              'Basis period (used internally for plan conversions).')
 
-    period_pricing_pending = fields.Boolean(
-        compute='_compute_period_pricing_pending',
-        help='Whether subscription line prices still need to be converted '
-             'to the selected recurring plan billing period.')
-
     def _get_plan_period_months(self):
         """Length of the recurring plan period in months (0 if none or
         the plan is not month/year based)."""
@@ -49,21 +44,23 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return 12 if self.price_basis == 'yearly' else 1
 
-    def _current_price_months(self):
-        """Period length (months) the current line prices represent."""
-        self.ensure_one()
-        return self.subscription_period_months or self._get_basis_months()
-
     def _target_price_months(self):
         """Period length (months) prices should represent for the
         currently selected plan (or price basis when no plan)."""
         self.ensure_one()
         return self._get_plan_period_months() or self._get_basis_months()
 
-    def _compute_period_pricing_pending(self):
-        for order in self:
-            order.period_pricing_pending = (
-                order._target_price_months() != order._current_price_months())
+    def _has_pending_period_pricing(self):
+        """Whether any subscription line price is not yet expressed in
+        the target billing period."""
+        self.ensure_one()
+        target = self._target_price_months()
+        return any(
+            line._is_subscription_priced_line()
+            and (line.subscription_period_months
+                 or line._entry_price_months()) != target
+            for line in self.order_line
+        )
 
     @api.onchange('plan_id', 'price_basis')
     def _onchange_subscription_period_pricing(self):
@@ -76,7 +73,7 @@ class SaleOrder(models.Model):
                         'The selected recurring plan is not month/year '
                         'based; subscription prices were left unchanged.'),
                 }
-            elif order._target_price_months() != order._current_price_months():
+            elif order._has_pending_period_pricing():
                 order._apply_period_pricing()
                 warning = {
                     'title': self.env._('Subscription prices updated'),
@@ -87,26 +84,39 @@ class SaleOrder(models.Model):
         if warning:
             return {'warning': warning}
 
+    @api.onchange('order_line')
+    def _onchange_order_line_period_pricing(self):
+        # Classify/convert subscription lines as they are added or
+        # edited, so mixed monthly/yearly entries normalize to the
+        # current billing period immediately.
+        for order in self:
+            order._apply_period_pricing()
+
     def _apply_period_pricing(self):
         """Convert subscription line prices to the current billing
-        period. Safe to call repeatedly: it is a no-op when prices
-        already match the target period."""
+        period. Each line is converted from the period its price_unit
+        currently represents; lines already in the target period are
+        left untouched. Safe to call repeatedly."""
         self.ensure_one()
-        old_months = self._current_price_months()
-        new_months = self._target_price_months()
-        if new_months == old_months:
-            return
-        factor = new_months / old_months
+        target = self._target_price_months()
         rounding = self.currency_id.rounding
         for line in self.order_line:
             if not line._is_subscription_priced_line():
                 continue
-            new_price = float_round(
-                line.price_unit * factor, precision_rounding=rounding)
-            if float_compare(
-                    new_price, line.price_unit,
-                    precision_digits=self.currency_id.decimal_places):
-                line.price_unit = new_price
+            current = (line.subscription_period_months
+                       or line._entry_price_months())
+            if line.subscription_period_months and current == target:
+                continue
+            if current != target:
+                factor = target / current
+                new_price = float_round(
+                    line.price_unit * factor,
+                    precision_rounding=rounding)
+                if float_compare(
+                        new_price, line.price_unit,
+                        precision_digits=self.currency_id.decimal_places):
+                    line.price_unit = new_price
+            line.subscription_period_months = target
         self.subscription_period_months = self._get_plan_period_months()
 
     def action_apply_subscription_period_pricing(self):
