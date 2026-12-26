@@ -8,11 +8,11 @@
             <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="after">
                 <field name="price_basis" readonly="state in ['cancel', 'sale']"/>
             </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']" position="after">
                 <field name="recurring_invoice" column_invisible="1"/>
                 <field name="subscription_price_basis"
                        column_invisible="not recurring_invoice"
-                       readonly="state in ['cancel', 'sale']"/>
+                       readonly="parent.state in ['cancel', 'sale']"/>
             </xpath>
         </field>
     </record>
