@@ -58,3 +58,65 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:project_task_partner.project_task_view_form_partner
 msgid "Search and add partners..."
 msgstr "İş ortağı arayın ve ekleyin..."
+
+#. module: project_task_partner
+#: model:ir.actions.server,name:project_task_partner.action_project_task_create_from_template
+msgid "Create from Template"
+msgstr "Şablondan Oluştur"
+
+#. module: project_task_partner
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task_template_wizard__task_ids
+msgid "Parent Tasks"
+msgstr "Üst Görevler"
+
+#. module: project_task_partner
+#: model:ir.model.fields,field_description:project_task_partner.field_project_task_template_wizard__template_id
+msgid "Template"
+msgstr "Şablon"
+
+#. module: project_task_partner
+#: model:ir.model.fields,help:project_task_partner.field_project_task_template_wizard__template_id
+msgid ""
+"The template and all its sub-tasks are copied under each "
+"parent task, keeping their original names."
+msgstr ""
+"Şablon ve tüm alt görevleri her üst görevin altına özgün "
+"adlarıyla kopyalanır."
+
+#. module: project_task_partner
+#: model_terms:ir.ui.view,arch_db:project_task_partner.view_project_task_template_wizard_form
+msgid ""
+"The selected template and all its sub-tasks will be "
+"copied under each parent task, keeping their names."
+msgstr ""
+"Seçilen şablon ve tüm alt görevleri her üst görevin altına "
+"adları korunarak kopyalanacaktır."
+
+#. module: project_task_partner
+#: model_terms:ir.ui.view,arch_db:project_task_partner.view_project_task_template_wizard_form
+msgid "Create"
+msgstr "Oluştur"
+
+#. module: project_task_partner
+#: model_terms:ir.ui.view,arch_db:project_task_partner.view_project_task_template_wizard_form
+msgid "Cancel"
+msgstr "İptal"
+
+#. module: project_task_partner
+#: code:addons/project_task_partner/wizards/project_task_template_wizard.py:0
+msgid ""
+"Cannot create a task under \"%(name)s\": "
+"the task has no project."
+msgstr ""
+"\"%(name)s\" altına görev oluşturulamaz: "
+"görevin projesi yok."
+
+#. module: project_task_partner
+#: code:addons/project_task_partner/wizards/project_task_template_wizard.py:0
+msgid "Task created from template \"%s\": %s"
+msgstr "\"%s\" şablonundan görev oluşturuldu: %s"
+
+#. module: project_task_partner
+#: code:addons/project_task_partner/wizards/project_task_template_wizard.py:0
+msgid "Created Tasks"
+msgstr "Oluşturulan Görevler"
