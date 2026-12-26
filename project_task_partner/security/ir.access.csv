@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_project_task_template_wizard_user,project.task.template.wizard user,project.task.template.wizard,project.group_project_user,crud,

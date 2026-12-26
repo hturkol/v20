@@ -16,7 +16,7 @@
     "license": "Other proprietary",
     "depends": ["project"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/project_task_server_actions.xml",
         "views/project_task_views.xml",
         "wizards/project_task_template_wizard_views.xml",
