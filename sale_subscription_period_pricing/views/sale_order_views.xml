@@ -8,14 +8,6 @@
             <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="after">
                 <field name="price_basis" readonly="state in ['cancel', 'sale']"/>
             </xpath>
-            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="after">
-                <field name="subscription_base_price"
-                       readonly="qty_invoiced &gt; 0"/>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']" position="after">
-                <column name="subscription_base_price" string="Base Price"
-                        readonly="qty_invoiced &gt; 0"/>
-            </xpath>
         </field>
     </record>
 </odoo>

@@ -19,6 +19,12 @@ class SaleOrder(models.Model):
              'Plan is selected, subscription product prices are converted '
              'to that plan\'s billing period automatically.')
 
+    subscription_period_months = fields.Integer(
+        string='Subscription Period (Months)', default=0,
+        help='Billing period length in months that the current line '
+             'prices are expressed in. 0 means prices are in the Price '
+             'Basis period (used internally for plan conversions).')
+
     def _get_plan_period_months(self):
         """Length of the recurring plan period in months (0 if none or
         the plan is not month/year based)."""
@@ -38,30 +44,33 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return 12 if self.price_basis == 'yearly' else 1
 
-    def _subscription_price_factor(self):
-        """Multiplier turning a base price into the billed period price."""
-        self.ensure_one()
-        months = self._get_plan_period_months()
-        if not months:
-            return 1.0
-        return months / self._get_basis_months()
-
     @api.onchange('plan_id', 'price_basis')
     def _onchange_subscription_period_pricing(self):
         warning = False
         for order in self:
-            factor = order._subscription_price_factor()
-            rounding = order.currency_id.rounding
-            for line in order.order_line:
-                if not line._is_subscription_priced_line():
-                    continue
-                base = line.subscription_base_price or line.price_unit
-                new_price = float_round(base * factor, precision_rounding=rounding)
-                if float_compare(
-                        new_price, line.price_unit,
-                        precision_digits=order.currency_id.decimal_places):
-                    line.price_unit = new_price
-            if order.plan_id and not order._get_plan_period_months():
+            plan_months = order._get_plan_period_months()
+            # Months the current prices are expressed in: the tracked
+            # subscription period, or the price basis period when no
+            # conversion has been applied yet.
+            old_months = (
+                order.subscription_period_months
+                or order._get_basis_months())
+            new_months = plan_months or order._get_basis_months()
+            if new_months != old_months:
+                factor = new_months / old_months
+                rounding = order.currency_id.rounding
+                for line in order.order_line:
+                    if not line._is_subscription_priced_line():
+                        continue
+                    new_price = float_round(
+                        line.price_unit * factor,
+                        precision_rounding=rounding)
+                    if float_compare(
+                            new_price, line.price_unit,
+                            precision_digits=order.currency_id.decimal_places):
+                        line.price_unit = new_price
+            order.subscription_period_months = plan_months
+            if order.plan_id and not plan_months:
                 warning = True
         if warning:
             return {'warning': {

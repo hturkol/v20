@@ -8,7 +8,7 @@
 {
     "name": "Sale Subscription Period Pricing",
     "summary": "Convert quotation prices to the recurring plan billing period",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "development_status": "Production/Stable",
     "author": "Projet İş Çözümleri Ltd. Şti.",
     "website": "https://projet.solutions",
