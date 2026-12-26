@@ -220,6 +220,8 @@ class TestMtrVesselPartner(TransactionCase):
         wizard = form.save()
         self.assertEqual(
             wizard.line_ids.filtered('selected').vessel_id, self.vessel_a)
+        # unchecking a vessel also drops its allocation rows
+        self.assertEqual(wizard.alloc_ids.vessel_id, self.vessel_a)
         wizard.action_create_quotations()
         self.assertEqual(self.master.vessel_order_ids.vessel_id, self.vessel_a)
 

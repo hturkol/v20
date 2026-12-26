@@ -131,11 +131,22 @@ class MtrVesselQuotationWizard(models.TransientModel):
             raise UserError(_('Please select at least one vessel.'))
         return selected
 
+    def _remove_allocations_for_unselected(self):
+        """Drop allocation rows of vessels that are not selected — they are
+        only suggestions and must not influence totals or stay visible in
+        the Allocation tab."""
+        selected = self.line_ids.filtered('selected').vessel_id
+        stale = self.alloc_ids.filtered(
+            lambda alloc: alloc.vessel_id not in selected)
+        if stale:
+            self.alloc_ids = self.alloc_ids - stale
+
     def action_redistribute_equal(self):
         """Split each master line's remaining amount equally over the selected
         vessels. Existing allocation values for those vessels are overwritten,
         so this is a 'reset to equal shares' action the user can tweak after."""
         self.ensure_one()
+        self._remove_allocations_for_unselected()
         selected = self._get_selected_vessels()
         count = len(selected)
         for line in self.master_order_id.order_line:
@@ -158,6 +169,7 @@ class MtrVesselQuotationWizard(models.TransientModel):
         amount is not split, it is applied per vessel (allocated total will
         exceed the master total; the warning banner shows the difference)."""
         self.ensure_one()
+        self._remove_allocations_for_unselected()
         selected = self._get_selected_vessels()
         for line in self.master_order_id.order_line:
             if line.display_type or line.is_downpayment:
@@ -244,10 +256,15 @@ class MtrVesselQuotationWizardLine(models.TransientModel):
     @api.onchange('selected')
     def _onchange_selected(self):
         # 'selected' is the user's own choice and must never be forced back.
+        if not self.selected:
+            # Allocation rows only make sense for selected vessels — drop
+            # this vessel's suggestions so the Allocation tab reflects the
+            # current selection. They are regenerated if it is re-selected.
+            self.wizard_id.alloc_ids = self.wizard_id.alloc_ids.filtered(
+                lambda alloc: alloc.vessel_id != self.vessel_id)
+            return
         # A vessel that already has a quotation under this master cannot be
         # picked again — a second order cannot be created for it anyway.
-        if not self.selected:
-            return
         if self.sale_order_id:
             self.selected = False
             return {'warning': {
