@@ -7,7 +7,8 @@
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="product_tmpl_id" options="{'no_create': True}"/>
+                <field name="product_tmpl_ids" widget="many2many_tags"
+                       options="{'no_create': True}"/>
             </xpath>
         </field>
     </record>
@@ -18,11 +19,11 @@
         <field name="inherit_id" ref="project.view_task_search_form_base"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="product_tmpl_id"/>
+                <field name="product_tmpl_ids"/>
             </xpath>
             <xpath expr="//filter[@name='stage']" position="after">
                 <filter string="Product" name="group_by_product_tmpl"
-                        context="{'group_by': 'product_tmpl_id'}"/>
+                        context="{'group_by': 'product_tmpl_ids'}"/>
             </xpath>
         </field>
     </record>
@@ -33,7 +34,7 @@
         <field name="inherit_id" ref="project.project_task_view_tree_main_base"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="product_tmpl_id" optional="hide"/>
+                <field name="product_tmpl_ids" widget="many2many_tags" optional="hide"/>
             </xpath>
         </field>
     </record>

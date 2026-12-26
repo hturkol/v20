@@ -11,12 +11,12 @@ from odoo import api, fields, models
 class ProjectTask(models.Model):
     _inherit = 'project.task'
 
-    product_tmpl_id = fields.Many2one(
-        comodel_name='product.template',
-        string='Product',
-        index=True,
+    product_tmpl_ids = fields.Many2many(
+        'product.template', 'project_task_product_tmpl_rel',
+        'task_id', 'product_tmpl_id',
+        string='Products',
         tracking=True,
-        help='Product this task relates to. Used to report tasks per product.',
+        help='Products this task relates to. Used to report tasks per product.',
     )
 
     @api.model_create_multi
@@ -27,8 +27,8 @@ class ProjectTask(models.Model):
             Ticket = self.env['helpdesk.ticket']
             for vals in vals_list:
                 ticket_id = vals.get('helpdesk_ticket_id')
-                if isinstance(ticket_id, int) and 'product_tmpl_id' not in vals:
+                if isinstance(ticket_id, int) and 'product_tmpl_ids' not in vals:
                     product_tmpl_id = Ticket.browse(ticket_id).product_tmpl_id
                     if product_tmpl_id:
-                        vals['product_tmpl_id'] = product_tmpl_id.id
+                        vals['product_tmpl_ids'] = [(6, 0, product_tmpl_id.ids)]
         return super().create(vals_list)

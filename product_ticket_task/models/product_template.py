@@ -27,7 +27,7 @@ class ProductTemplate(models.Model):
             template.ticket_count = tickets.search_count(
                 [('product_tmpl_id', '=', template.id)])
             template.task_count = tasks.search_count(
-                [('product_tmpl_id', '=', template.id)])
+                [('product_tmpl_ids', 'in', [template.id])])
 
     def action_view_tickets(self):
         self.ensure_one()
@@ -47,6 +47,6 @@ class ProductTemplate(models.Model):
             'name': self.env._('Tasks'),
             'res_model': 'project.task',
             'view_mode': 'kanban,list,form,calendar,pivot,graph,activity',
-            'domain': [('product_tmpl_id', '=', self.id)],
-            'context': {'default_product_tmpl_id': self.id},
+            'domain': [('product_tmpl_ids', 'in', self.ids)],
+            'context': {'default_product_tmpl_ids': [(6, 0, self.ids)]},
         }

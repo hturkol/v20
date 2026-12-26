@@ -8,7 +8,7 @@
 {
     "name": "Product Ticket & Task Link",
     "summary": "Track which product generated helpdesk tickets and project tasks",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "development_status": "Production/Stable",
     "author": "Projet İş Çözümleri Ltd. Şti.",
     "website": "https://projet.solutions",
