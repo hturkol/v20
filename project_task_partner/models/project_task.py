@@ -5,7 +5,8 @@
 # This file is part of a proprietary Odoo addon.
 # Use of this file is governed by the LICENSE file included
 # in the root of this repository.
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class ProjectTask(models.Model):
@@ -84,3 +85,42 @@ class ProjectTask(models.Model):
         if (self.is_multi_partner and self.partner_id
                 and self.partner_id not in self.multi_partner_ids):
             self.multi_partner_ids = [(4, self.partner_id.id)]
+
+    def action_create_partner_subtasks(self):
+        """Create one sub-task per partner in the Partners tab.
+
+        Each sub-task gets the parent's name and the partner in its own
+        Customer field, lands on the project's first stage, and partners
+        that already have a sub-task under this task are skipped — so the
+        action is safe to run repeatedly.
+        """
+        Task = self.env['project.task']
+        created = Task
+        for task in self:
+            if not task.is_multi_partner or not task.multi_partner_ids:
+                continue
+            if not task.project_id:
+                raise UserError(_(
+                    'Cannot create sub-tasks for "%(name)s": the task has no project.',
+                    name=task.name))
+            existing = task.child_ids.partner_id | task.child_ids.multi_partner_ids
+            missing = task.multi_partner_ids - existing
+            if not missing:
+                continue
+            new_tasks = Task.create([{
+                'name': task.name,
+                'parent_id': task.id,
+                'project_id': task.project_id.id,
+                'partner_id': partner.id,
+                'stage_id': task.project_id._get_default_task_stage().id,
+            } for partner in missing])
+            created |= new_tasks
+            task.message_post(
+                body=_('Partner sub-tasks created for: %s',
+                       ', '.join(missing.mapped('display_name'))),
+                message_type='comment')
+        if not created:
+            raise UserError(_(
+                'No partner sub-tasks were created. Enable Multi Partner '
+                'and select partners on the task first.'))
+        return created

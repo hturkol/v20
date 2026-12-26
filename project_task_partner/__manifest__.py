@@ -16,6 +16,7 @@
     "license": "Other proprietary",
     "depends": ["project"],
     "data": [
+        "data/project_task_server_actions.xml",
         "views/project_task_views.xml",
     ],
     "installable": True,
