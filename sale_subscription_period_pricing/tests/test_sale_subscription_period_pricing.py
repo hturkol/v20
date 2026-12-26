@@ -144,33 +144,6 @@ class TestSubscriptionPeriodPricing(TransactionCase):
         order.action_confirm()
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
-    def test_plan_price_rule_skips_conversion(self):
-        """A product with a plan-specific subscription price is priced
-        by Odoo itself; the addon must leave its price untouched."""
-        rule_product = self.env['product.product'].create({
-            'name': 'Rule Priced Subscription',
-            'type': 'service',
-            'recurring_invoice': True,
-            'list_price': 0.0,
-        })
-        self.env['product.pricelist.item'].create({
-            'applied_on': '0_product_variant',
-            'product_id': rule_product.id,
-            'product_tmpl_id': rule_product.product_tmpl_id.id,
-            'plan_id': self.plan_yearly.id,
-            'compute_price': 'fixed',
-            'fixed_price': 9999.0,
-        })
-        order = self._new_order(lines=[(0, 0, {
-            'product_id': rule_product.id,
-            'product_uom_qty': 1,
-            'price_unit': 100.0,
-        })])
-        order = self._set_plan(order, self.plan_yearly)
-        line = order.order_line
-        self.assertEqual(line.price_unit, 100.0)
-        self.assertEqual(line.subscription_period_months, 12)
-
     def test_non_subscription_line_untouched(self):
         order = self._new_order(lines=[
             (0, 0, {'product_id': self.product.id, 'product_uom_qty': 1,

@@ -57,7 +57,6 @@ class SaleOrder(models.Model):
         target = self._target_price_months()
         return any(
             line._is_subscription_priced_line()
-            and not line._has_plan_price_rule()
             and (line.subscription_period_months
                  or line._entry_price_months()) != target
             for line in self.order_line
@@ -103,11 +102,6 @@ class SaleOrder(models.Model):
         rounding = self.currency_id.rounding
         for line in self.order_line:
             if not line._is_subscription_priced_line():
-                continue
-            if line._has_plan_price_rule():
-                # Plan-specific price rule exists; Odoo resolves the
-                # price itself, so only keep period tracking in sync.
-                line.subscription_period_months = target
                 continue
             current = (line.subscription_period_months
                        or line._entry_price_months())
