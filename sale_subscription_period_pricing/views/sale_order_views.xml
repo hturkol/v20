@@ -7,10 +7,12 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="after">
                 <field name="price_basis" readonly="state in ['cancel', 'sale']"/>
+                <field name="subscription_period_months" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']" position="after">
                 <field name="subscription_price_basis"
                        readonly="parent.state in ['cancel', 'sale']"/>
+                <field name="subscription_period_months" column_invisible="1"/>
             </xpath>
         </field>
     </record>
