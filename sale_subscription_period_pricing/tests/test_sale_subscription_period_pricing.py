@@ -45,6 +45,12 @@ class TestSubscriptionPeriodPricing(TransactionCase):
             'billing_period_value': 1,
             'billing_period_unit': 'year',
         })
+        cls.plan_semiannual = cls.env['sale.subscription.plan'].create({
+            'name': 'Test Semi-annual',
+            'company_id': cls.env.company.id,
+            'billing_period_value': 6,
+            'billing_period_unit': 'month',
+        })
 
     def _new_order(self, lines=None):
         if lines is None:
@@ -115,6 +121,17 @@ class TestSubscriptionPeriodPricing(TransactionCase):
         order = self._set_plan(order, self.plan_yearly)
         order = self._set_plan(order, self.plan_quarterly)
         self.assertEqual(order.order_line.price_unit, 300.0)
+
+    def test_wrong_plan_then_correct_plan(self):
+        """Selecting a wrong period then the right one must convert
+        from the currently tracked period, not compound errors."""
+        order = self._new_order()
+        order = self._set_plan(order, self.plan_semiannual)
+        self.assertEqual(order.order_line.price_unit, 600.0)
+        order = self._set_plan(order, self.plan_yearly)
+        self.assertEqual(order.order_line.price_unit, 1200.0)
+        order = self._set_plan(order, self.plan_monthly)
+        self.assertEqual(order.order_line.price_unit, 100.0)
 
     def test_repeated_plan_selection_does_not_compound(self):
         order = self._new_order()
