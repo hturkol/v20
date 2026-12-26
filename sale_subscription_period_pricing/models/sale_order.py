@@ -76,14 +76,13 @@ class SaleOrder(models.Model):
                         'The selected recurring plan is not month/year '
                         'based; subscription prices were left unchanged.'),
                 }
-            elif order.period_pricing_pending:
+            elif order._target_price_months() != order._current_price_months():
+                order._apply_period_pricing()
                 warning = {
-                    'title': self.env._('Subscription prices pending'),
+                    'title': self.env._('Subscription prices updated'),
                     'message': self.env._(
-                        'The recurring plan or price basis changed. '
-                        'Subscription prices have not been updated yet — '
-                        'click "Apply Period Pricing" to recalculate '
-                        'them.'),
+                        'The billing period changed — subscription prices '
+                        'were converted accordingly.'),
                 }
         if warning:
             return {'warning': warning}

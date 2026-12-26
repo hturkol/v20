@@ -56,13 +56,10 @@ class TestSubscriptionPeriodPricing(TransactionCase):
             })],
         })
 
-    def _set_plan(self, order, plan, apply=True):
+    def _set_plan(self, order, plan):
         form = Form(order)
         form.plan_id = plan
-        order = form.save()
-        if apply:
-            order.action_apply_subscription_period_pricing()
-        return order
+        return form.save()
 
     def test_monthly_basis_yearly_plan_multiplies(self):
         order = self._new_order(price=100.0)
@@ -115,19 +112,22 @@ class TestSubscriptionPeriodPricing(TransactionCase):
         order = self._set_plan(order, self.plan_yearly)
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
-    def test_pending_state_requires_apply(self):
+    def test_plan_change_converts_immediately(self):
         order = self._new_order(price=100.0)
-        order = self._set_plan(order, self.plan_yearly, apply=False)
-        # Prices untouched until the user confirms via the button
-        self.assertEqual(order.order_line.price_unit, 100.0)
-        self.assertTrue(order.period_pricing_pending)
-        order.action_apply_subscription_period_pricing()
+        order = self._set_plan(order, self.plan_yearly)
+        # Onchange converts in the form without needing the apply button
         self.assertEqual(order.order_line.price_unit, 1200.0)
         self.assertFalse(order.period_pricing_pending)
 
-    def test_confirm_applies_pending_pricing(self):
+    def test_apply_button_is_idempotent(self):
         order = self._new_order(price=100.0)
-        order = self._set_plan(order, self.plan_yearly, apply=False)
+        order = self._set_plan(order, self.plan_yearly)
+        order.action_apply_subscription_period_pricing()
+        self.assertEqual(order.order_line.price_unit, 1200.0)
+
+    def test_confirm_does_not_reconvert(self):
+        order = self._new_order(price=100.0)
+        order = self._set_plan(order, self.plan_yearly)
         order.action_confirm()
         self.assertEqual(order.order_line.price_unit, 1200.0)
 
