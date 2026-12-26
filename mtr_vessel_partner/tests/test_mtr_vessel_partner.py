@@ -6,9 +6,10 @@
 # Use of this file is governed by the LICENSE file included
 # in the root of this repository.
 
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.fields import Command
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -205,6 +206,36 @@ class TestMtrVesselPartner(TransactionCase):
             if cmd[2]['vessel_id'] == self.vessel_a.id]
         self.assertFalse(line_a[0]['selected'])
         self.assertTrue(line_a[0]['sale_order_id'])
+
+    def test_wizard_unselect_vessels(self):
+        # Regression: toggling 'selected' used to re-trigger the vessel
+        # onchange which forced the checkbox back — vessels could never be
+        # excluded from the wizard.
+        form = Form(self.Wizard.with_context(
+            default_master_order_id=self.master.id))
+        self.assertEqual(len(form.line_ids), 3)
+        self.assertTrue(all(line.selected for line in form.line_ids))
+        for line in form.line_ids:
+            line.selected = line.vessel_id.id == self.vessel_a.id
+        wizard = form.save()
+        self.assertEqual(
+            wizard.line_ids.filtered('selected').vessel_id, self.vessel_a)
+        wizard.action_create_quotations()
+        self.assertEqual(self.master.vessel_order_ids.vessel_id, self.vessel_a)
+
+    def test_vessel_order_inherits_subscription_plan(self):
+        # plan_id & co. only exist when the enterprise sale_subscription
+        # module is installed; the propagation must be a no-op otherwise.
+        if 'plan_id' not in self.master._fields:
+            self.skipTest('sale_subscription module is not installed')
+        plan = self.env['sale.subscription.plan'].search([], limit=1)
+        if not plan:
+            self.skipTest('No recurring plan available')
+        self.master.plan_id = plan.id
+        self.master.start_date = '2026-01-01'
+        vals = self.master._prepare_vessel_order_vals(self.vessel_a)
+        self.assertEqual(vals.get('plan_id'), plan.id)
+        self.assertEqual(vals.get('start_date'), fields.Date.to_date('2026-01-01'))
 
     def test_selected_vessel_without_alloc_gets_suggestion(self):
         # vessel selected in the list but with no allocation rows

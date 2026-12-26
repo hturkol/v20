@@ -230,7 +230,7 @@ class MtrVesselQuotationWizardLine(models.TransientModel):
                 line.wizard_id.alloc_ids.filtered(
                     lambda alloc: alloc.vessel_id == line.vessel_id).mapped('amount'))
 
-    @api.onchange('vessel_id', 'selected')
+    @api.onchange('vessel_id')
     def _onchange_vessel_id(self):
         existing = {
             order.vessel_id.id: order.id
@@ -239,6 +239,23 @@ class MtrVesselQuotationWizardLine(models.TransientModel):
         }
         self.sale_order_id = existing.get(self.vessel_id.id)
         self.selected = not self.sale_order_id
+        self._suggest_allocations_for_vessel()
+
+    @api.onchange('selected')
+    def _onchange_selected(self):
+        # 'selected' is the user's own choice and must never be forced back.
+        # A vessel that already has a quotation under this master cannot be
+        # picked again — a second order cannot be created for it anyway.
+        if not self.selected:
+            return
+        if self.sale_order_id:
+            self.selected = False
+            return {'warning': {
+                'title': _('Vessel already quoted'),
+                'message': _(
+                    'A quotation already exists for %(vessel)s under this master quotation.',
+                    vessel=self.vessel_id.display_name),
+            }}
         self._suggest_allocations_for_vessel()
 
     def _suggest_allocations_for_vessel(self):

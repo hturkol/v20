@@ -170,6 +170,14 @@ class SaleOrder(models.Model):
         for fname in ('opportunity_id', 'campaign_id', 'medium_id', 'source_id'):
             if fname in self._fields and self[fname]:
                 vals[fname] = self[fname].id
+        # Recurring plan and subscription window propagate so each vessel
+        # quotation becomes a subscription on the same plan. These fields
+        # only exist when the enterprise sale_subscription module is installed.
+        for fname in ('plan_id', 'subscription_state', 'start_date', 'end_date'):
+            if fname in self._fields and self[fname]:
+                vals[fname] = (
+                    self[fname].id if self._fields[fname].type == 'many2one'
+                    else self[fname])
         return vals
 
     def _prepare_vessel_order_line_vals(self, line, amount=None):
