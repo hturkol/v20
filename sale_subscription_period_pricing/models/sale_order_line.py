@@ -39,6 +39,19 @@ class SaleOrderLine(models.Model):
         basis = self.subscription_price_basis or self.order_id.price_basis
         return 12 if basis == 'yearly' else 1
 
+    def _has_plan_price_rule(self):
+        """Whether the product defines a subscription price for the
+        order's recurring plan (Recurring Prices tab). Such lines are
+        priced by Odoo itself and must not be converted."""
+        self.ensure_one()
+        order = self.order_id
+        if not order.plan_id or not self.product_id:
+            return False
+        return any(
+            rule.plan_id == order.plan_id
+            for rule in self.product_id.product_tmpl_id.subscription_rule_ids
+        )
+
     @api.onchange('subscription_price_basis')
     def _onchange_subscription_price_basis(self):
         # Re-declare the current price in the newly selected basis
@@ -48,6 +61,9 @@ class SaleOrderLine(models.Model):
             if not order or not line._is_subscription_priced_line():
                 continue
             target = order._target_price_months()
+            if line._has_plan_price_rule():
+                line.subscription_period_months = target
+                continue
             basis = line.subscription_price_basis or order.price_basis
             entry = 12 if basis == 'yearly' else 1
             if entry != target and line.price_unit:
