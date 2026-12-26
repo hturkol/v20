@@ -5,8 +5,12 @@
 # This file is part of a proprietary Odoo addon.
 # Use of this file is governed by the LICENSE file included
 # in the root of this repository.
+import logging
+
 from odoo import api, fields, models
 from odoo.tools import float_compare, float_round
+
+_logger = logging.getLogger(__name__)
 
 
 class SaleOrder(models.Model):
@@ -56,15 +60,25 @@ class SaleOrder(models.Model):
                 order.subscription_period_months
                 or order._get_basis_months())
             new_months = plan_months or order._get_basis_months()
+            debug = [
+                'plan=%s pm=%s tracked=%s old=%s new=%s basis=%s' % (
+                    order.plan_id.name, plan_months,
+                    order.subscription_period_months,
+                    old_months, new_months, order.price_basis)]
             if new_months != old_months:
                 factor = new_months / old_months
                 rounding = order.currency_id.rounding
                 for line in order.order_line:
-                    if not line._is_subscription_priced_line():
+                    is_sub = line._is_subscription_priced_line()
+                    debug.append(
+                        'line %s price=%s sub=%s' % (
+                            line.id, line.price_unit, is_sub))
+                    if not is_sub:
                         continue
                     new_price = float_round(
                         line.price_unit * factor,
                         precision_rounding=rounding)
+                    debug.append('  -> %s' % new_price)
                     if float_compare(
                             new_price, line.price_unit,
                             precision_digits=order.currency_id.decimal_places):
@@ -72,6 +86,12 @@ class SaleOrder(models.Model):
             order.subscription_period_months = plan_months
             if order.plan_id and not plan_months:
                 warning = True
+            _logger.info('[sale_subscription_period_pricing] %s',
+                         ' | '.join(debug))
+            try:
+                order.message_post(body='[dbg] ' + ' | '.join(debug))
+            except Exception:
+                pass
         if warning:
             return {'warning': {
                 'title': self.env._('Unsupported billing period'),
