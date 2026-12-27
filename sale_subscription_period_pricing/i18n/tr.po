@@ -1,0 +1,119 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sale_subscription_period_pricing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 09:29+0000\n"
+"PO-Revision-Date: 2026-12-27 09:29+0000\n"
+"Last-Translator: Projet İş Çözümleri\n"
+"Language-Team: \n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__sale_order_line__subscription_price_source__manual
+msgid "Entered manually"
+msgstr "Elle girildi"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,field_description:sale_subscription_period_pricing.field_sale_order_line__is_subscription_period_priced
+msgid "Is Subscription Period Priced"
+msgstr "Dönem Fiyatlı Abonelik Satırı"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,help:sale_subscription_period_pricing.field_sale_order_line__subscription_price_source
+msgid ""
+"Manually entered prices are never replaced by a recomputation, except when "
+"another pricelist is selected."
+msgstr ""
+"Elle girilen fiyatlar yeniden hesaplamayla değiştirilmez; yalnızca başka bir"
+" fiyat listesi seçildiğinde değişir."
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__product_template__subscription_price_basis__monthly
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__sale_order_line__subscription_price_basis__monthly
+msgid "Monthly"
+msgstr "Aylık"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,field_description:sale_subscription_period_pricing.field_sale_order_line__subscription_period_price
+msgid "Period Price"
+msgstr "Dönem Fiyatı"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,help:sale_subscription_period_pricing.field_sale_order_line__subscription_price_basis
+msgid "Period the period price refers to."
+msgstr "Dönem fiyatının ait olduğu dönem."
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,help:sale_subscription_period_pricing.field_product_product__subscription_price_basis
+#: model:ir.model.fields,help:sale_subscription_period_pricing.field_product_template__subscription_price_basis
+msgid ""
+"Period the sales price of this subscription product refers to. Quotations "
+"derive the unit price from it for the selected recurring plan."
+msgstr ""
+"Bu abonelik ürününün satış fiyatının ait olduğu dönem. Tekliflerde birim "
+"fiyat, seçilen yinelenen plana göre bu fiyattan hesaplanır."
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,field_description:sale_subscription_period_pricing.field_sale_order_line__subscription_price_basis
+msgid "Price Period"
+msgstr "Fiyat Dönemi"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,field_description:sale_subscription_period_pricing.field_sale_order_line__subscription_price_source
+msgid "Price Source"
+msgstr "Fiyat Kaynağı"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,help:sale_subscription_period_pricing.field_sale_order_line__subscription_period_price
+msgid ""
+"Price for one month or one year, depending on the price period. The unit "
+"price is derived from it for the recurring plan."
+msgstr ""
+"Fiyat dönemine göre bir aylık veya bir yıllık fiyat. Birim fiyat, yinelenen "
+"plana göre bu fiyattan hesaplanır."
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__sale_order_line__subscription_price_source__catalog
+msgid "Product or pricelist"
+msgstr "Ürün veya fiyat listesi"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__sale_order_line__subscription_price_source__plan
+msgid "Recurring plan price"
+msgstr "Yinelenen plan fiyatı"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields,field_description:sale_subscription_period_pricing.field_product_product__subscription_price_basis
+#: model:ir.model.fields,field_description:sale_subscription_period_pricing.field_product_template__subscription_price_basis
+msgid "Sales Price Period"
+msgstr "Satış Fiyatı Dönemi"
+
+#. module: sale_subscription_period_pricing
+#. odoo-python
+#: code:addons/sale_subscription_period_pricing/models/sale_order.py:0
+msgid ""
+"The selected recurring plan is not month/year based; subscription prices "
+"were left unchanged."
+msgstr ""
+"Seçilen yinelenen plan ay veya yıl bazlı değil; abonelik fiyatları "
+"değiştirilmedi."
+
+#. module: sale_subscription_period_pricing
+#. odoo-python
+#: code:addons/sale_subscription_period_pricing/models/sale_order.py:0
+msgid "Unsupported billing period"
+msgstr "Desteklenmeyen fatura dönemi"
+
+#. module: sale_subscription_period_pricing
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__product_template__subscription_price_basis__yearly
+#: model:ir.model.fields.selection,name:sale_subscription_period_pricing.selection__sale_order_line__subscription_price_basis__yearly
+msgid "Yearly"
+msgstr "Yıllık"

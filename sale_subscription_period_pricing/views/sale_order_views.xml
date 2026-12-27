@@ -5,14 +5,35 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="after">
-                <field name="price_basis" readonly="state in ['cancel', 'sale']"/>
-                <field name="subscription_period_months" invisible="1"/>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']" position="after">
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']" position="before">
+                <field name="is_subscription_period_priced" column_invisible="1"/>
+                <field name="subscription_price_source" column_invisible="1"/>
+                <field name="subscription_period_price"
+                       optional="show"
+                       invisible="not is_subscription_period_priced"
+                       readonly="qty_invoiced &gt; 0"/>
                 <field name="subscription_price_basis"
-                       readonly="parent.state in ['cancel', 'sale']"/>
-                <field name="subscription_period_months" column_invisible="1"/>
+                       optional="show"
+                       invisible="not is_subscription_period_priced"
+                       required="is_subscription_period_priced"
+                       readonly="qty_invoiced &gt; 0"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">qty_invoiced &gt; 0 or is_subscription_period_priced</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="before">
+                <field name="is_subscription_period_priced" invisible="1"/>
+                <field name="subscription_price_source" invisible="1"/>
+                <field name="subscription_period_price"
+                       invisible="not is_subscription_period_priced"
+                       readonly="qty_invoiced &gt; 0"/>
+                <field name="subscription_price_basis"
+                       invisible="not is_subscription_period_priced"
+                       required="is_subscription_period_priced"
+                       readonly="qty_invoiced &gt; 0"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">qty_invoiced &gt; 0 or is_subscription_period_priced</attribute>
             </xpath>
         </field>
     </record>

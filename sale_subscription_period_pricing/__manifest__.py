@@ -7,8 +7,8 @@
 # in the root of this repository.
 {
     "name": "Sale Subscription Period Pricing",
-    "summary": "Convert quotation prices to the recurring plan billing period",
-    "version": "20.0.1.6.1",
+    "summary": "Derive subscription unit prices from one monthly or yearly price",
+    "version": "20.0.2.0.0",
     "development_status": "Production/Stable",
     "author": "Projet İş Çözümleri Ltd. Şti.",
     "website": "https://projet.solutions",
@@ -16,8 +16,10 @@
     "license": "Other proprietary",
     "depends": ["sale_subscription"],
     "data": [
+        "views/product_template_views.xml",
         "views/sale_order_views.xml",
     ],
+    "post_init_hook": "post_init_hook",
     "installable": True,
     "sequence": 1455,
     "maintainer": "Projet İş Çözümleri Ltd. Şti.",

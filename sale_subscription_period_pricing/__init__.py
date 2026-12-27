@@ -6,3 +6,4 @@
 # Use of this file is governed by the LICENSE file included
 # in the root of this repository.
 from . import models
+from .hooks import post_init_hook
