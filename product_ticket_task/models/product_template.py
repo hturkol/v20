@@ -24,6 +24,10 @@ class ProductTemplate(models.Model):
         tickets = self.env['helpdesk.ticket'].sudo()
         tasks = self.env['project.task'].sudo()
         for template in self:
+            if not template._origin:
+                template.ticket_count = 0
+                template.task_count = 0
+                continue
             template.ticket_count = tickets.search_count(
                 [('product_tmpl_id', '=', template.id)])
             template.task_count = tasks.search_count(
