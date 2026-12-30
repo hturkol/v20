@@ -92,34 +92,38 @@ class ProjectTask(models.Model):
         Each sub-task gets the parent's name and the partner in its own
         Customer field, lands on the project's first stage, and partners
         that already have a sub-task under this task are skipped — so the
-        action is safe to run repeatedly.
+        action is safe to run repeatedly. Partners that have a sub-task
+        are removed from this task's Partners tab.
         """
         Task = self.env['project.task']
         created = Task
+        processed = False
         for task in self:
             if not task.is_multi_partner or not task.multi_partner_ids:
                 continue
+            processed = True
             if not task.project_id:
                 raise UserError(_(
                     'Cannot create sub-tasks for "%(name)s": the task has no project.',
                     name=task.name))
             existing = task.child_ids.partner_id | task.child_ids.multi_partner_ids
             missing = task.multi_partner_ids - existing
-            if not missing:
-                continue
-            new_tasks = Task.create([{
-                'name': task.name,
-                'parent_id': task.id,
-                'project_id': task.project_id.id,
-                'partner_id': partner.id,
-                'stage_id': task.project_id._get_default_task_stage().id,
-            } for partner in missing])
-            created |= new_tasks
-            task.message_post(
-                body=_('Partner sub-tasks created for: %s',
-                       ', '.join(missing.mapped('display_name'))),
-                message_type='comment')
-        if not created:
+            if missing:
+                new_tasks = Task.create([{
+                    'name': task.name,
+                    'parent_id': task.id,
+                    'project_id': task.project_id.id,
+                    'partner_id': partner.id,
+                    'stage_id': task.project_id._get_default_task_stage().id,
+                } for partner in missing])
+                created |= new_tasks
+                task.message_post(
+                    body=_('Partner sub-tasks created for: %s',
+                           ', '.join(missing.mapped('display_name'))),
+                    message_type='comment')
+            task.write({'multi_partner_ids': [
+                (3, partner.id) for partner in task.multi_partner_ids]})
+        if not processed:
             raise UserError(_(
                 'No partner sub-tasks were created. Enable Multi Partner '
                 'and select partners on the task first.'))
